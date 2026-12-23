@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "examen-admision",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "examen-admision", "database_id": "781adc83-2bf7-471b-9208-e124bd986a38" }
+  ],
+  "observability": { "enabled": true }
+}

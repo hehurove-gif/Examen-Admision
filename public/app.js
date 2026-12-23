@@ -80,6 +80,9 @@ function pick(n,m){
  while(out.length<n&&groups.some(g=>g.length))for(const g of groups)if(g.length&&out.length<n)out.push(g.shift());
  return mix(out);
 }
+function start(name,ids){
+ S={name,ids,i:0,a:{},mk:{},ord:ids.map(i=>mix([...Q[i].o])),end:Date.now()+Math.ceil(ids.length*180/140)*60000,done:false};view='';save();draw();scrollTo(0,0);
+}
 const left=()=>Math.max(0,S.end-Date.now());
 function clock(){const s=Math.ceil(left()/1000);return [s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function weakness(){

@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+  uid TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  at TEXT NOT NULL,
+  name TEXT NOT NULL,
+  correct INTEGER NOT NULL,
+  answered INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  done INTEGER NOT NULL,
+  answers TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS attempts_user_at ON attempts (user_id, at);
