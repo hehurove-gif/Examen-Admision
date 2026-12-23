@@ -3,7 +3,13 @@ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],
 const Q=[];for(const [m,l] of Object.entries(B))l.forEach((r,k)=>{let [t,...o]=r,p='';if(/^T\d\|/.test(t)){p=T[t.slice(0,2)];t=t.slice(3)}Q.push({m,g:G[m][k],t,p,c:o[0],o})});
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const id=i=>Q[i].m+'|'+Q[i].t;
+/* Temas: banco fijo (por etiqueta) más generadores; GEN puede agregar temas que el banco no tiene */
+const COLORS={'Matemáticas':'#1d4ed8','Comprensión lectora':'#b91c1c','Competencia escrita':'#c2410c','Física':'#6d28d9','Química':'#0f766e','Biología':'#15803d','Historia y entorno':'#854d0e','Inglés':'#be185d'};
+const SUBJECTS=Object.keys(B);
+const topicsOf=m=>[...new Set([...Object.keys(GEN[m]||{}),...G[m]])];
+const bankOf=(m,g)=>Q.filter(q=>q.m===m&&q.g===g);
+const MAXQ=200;
+const qid=q=>q.m+'|'+q.t;
 const el=(tag,text,cls,fn)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;return e};
 const table=rows=>{const t=el('table');rows.forEach(r=>{const tr=el('tr');r.forEach(x=>tr.append(el('td',x)));t.append(tr)});return t};
 /* Estado por usuario: S = examen en curso, H = historial (la fuente es D1; aquí solo caché y pendientes) */
@@ -54,55 +60,119 @@ async function login(){
   users.forEach(u=>list.append(el('button',u.name,null,()=>enter(u))));
  }catch(e){msg.textContent='No se pudo conectar: '+e.message;msg.className='err'}
 }
+let sel=new Set(),cfg={n:20,min:26},open=new Set(),notice='';
+const savePrefs=()=>write(key('prefs'),{sel:[...sel],cfg});
 function enter(u){
  U={id:u.id,name:u.name};write('simipn:usuario',U);
- S=read(key('examen'));H={q:{},log:read(key('pendientes'))||[]};rebuild();home();load();
+ S=read(key('examen'));if(S&&!S.qs)S=null;
+ const p=read(key('prefs'))||{};sel=new Set(p.sel||[]);cfg=p.cfg||{n:20,min:26};open=new Set();
+ H={q:{},log:read(key('pendientes'))||[]};rebuild();home();load();
 }
 function record(finished){
  if(!S||S.rec)return;const r=[];
- S.ids.forEach((qi,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;const q=Q[qi];r.push({k:id(qi),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null})});
+ S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null})});
  S.rec=true;save();
  if(!r.length)return;
  const at=new Date().toISOString();
- const l={uid:at.replace(/\W/g,'')+'-'+Math.random().toString(36).slice(2,8),at,name:S.name,n:r.filter(x=>x.ok).length,x:r.length,total:S.ids.length,done:!!finished||!!S.timeout,r};
+ const l={uid:at.replace(/\W/g,'')+'-'+Math.random().toString(36).slice(2,8),at,name:S.name,n:r.filter(x=>x.ok).length,x:r.length,total:S.qs.length,done:!!finished||!!S.timeout,r};
  H.log.push(l);rebuild();write(key('pendientes'),[...(read(key('pendientes'))||[]),l]);push();
 }
-/* Diario: primero lo fallado, luego lo no visto, luego lo demás */
-function pick(n,m){
- const pool=Q.map((_,i)=>i).filter(i=>!m||Q[i].m===m);
- const rank=i=>{const s=H.q[id(i)];return !s?1:s.last?2+s.v:0};
- const sorted=mix(pool).sort((a,b)=>rank(a)-rank(b));
- if(m)return sorted.slice(0,n);
- const bad=sorted.filter(i=>rank(i)===0).slice(0,Math.ceil(n/2));
- const rest=sorted.filter(i=>!bad.includes(i));
- const by={};rest.forEach(i=>(by[Q[i].m]||(by[Q[i].m]=[])).push(i));
- const out=[...bad],groups=mix(Object.values(by));
- while(out.length<n&&groups.some(g=>g.length))for(const g of groups)if(g.length&&out.length<n)out.push(g.shift());
+/* Primero lo fallado, luego lo no visto, luego lo demás */
+const rank=q=>{const s=H.q[qid(q)];return !s?1:s.last?2+s.v:0};
+const byNeed=list=>mix([...list]).sort((a,b)=>rank(a)-rank(b));
+const shuffled=q=>({m:q.m,g:q.g,t:q.t,p:q.p,c:q.c,o:mix([...q.o])});
+function generate(m,g,used){
+ const f=GEN[m]?.[g];if(!f)return null;
+ for(let k=0;k<40;k++){const x=f(),q={m,g,t:x.t,p:'',c:x.o[0],o:x.o};if(!used.has(q.t)){used.add(q.t);return q}}
+ return null;
+}
+/* Reparte total/temas en partes iguales; si un tema se agota, su parte pasa a los demás */
+function build(keys,total){
+ const used=new Set(),out=[];
+ let topics=mix(keys.map(k=>{const [m,g]=k.split('|');return {m,g,bank:byNeed(bankOf(m,g))}}));
+ while(out.length<total&&topics.length)for(const t of [...topics]){
+  if(out.length>=total)break;
+  let q=t.bank.shift();
+  if(q)used.add(q.t);else q=generate(t.m,t.g,used);
+  if(q)out.push(shuffled(q));else topics=topics.filter(x=>x!==t);
+ }
  return mix(out);
 }
-function start(name,ids){
- S={name,ids,i:0,a:{},mk:{},ord:ids.map(i=>mix([...Q[i].o])),end:Date.now()+Math.ceil(ids.length*180/140)*60000,done:false};view='';save();draw();scrollTo(0,0);
+function daily(){
+ const sorted=byNeed(Q),bad=sorted.filter(q=>rank(q)===0).slice(0,10),by={};
+ sorted.filter(q=>!bad.includes(q)).forEach(q=>(by[q.m]||(by[q.m]=[])).push(q));
+ const out=[...bad],groups=mix(Object.values(by));
+ while(out.length<20)for(const g of groups)if(g.length&&out.length<20)out.push(g.shift());
+ return mix(out).map(shuffled);
+}
+function start(name,qs,min){
+ S={name:name.slice(0,40),qs,i:0,a:{},mk:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
+}
+function go(name,make,min){
+ const qs=make();
+ if(!qs.length){notice='No hay preguntas para esa selección.';home();return}
+ if(S&&!S.done)record(false);
+ start(name,qs,min);
 }
 const left=()=>Math.max(0,S.end-Date.now());
 function clock(){const s=Math.ceil(left()/1000);return [s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function weakness(){
- const by={};Q.forEach((q,i)=>{const s=H.q[id(i)];if(!s)return;const k=q.m+' · '+q.g,b=by[k]||(by[k]=[0,0]);b[0]+=s.ok;b[1]+=s.v});
+ const by={};H.log.forEach(l=>l.r.forEach(a=>{const k=a.m+' · '+a.g,b=by[k]||(by[k]=[0,0]);b[0]+=a.ok;b[1]++}));
  return Object.entries(by).map(([k,[ok,v]])=>({k,ok,v,p:ok/v})).filter(x=>x.p<0.8).sort((a,b)=>a.p-b.p||b.v-a.v);
+}
+function clamp(v,max,def){v=Math.round(Number(v));return v>=1?Math.min(v,max):def}
+function card(m,update){
+ const c=el('section',null,'subject');c.style.setProperty('--c',COLORS[m]);
+ const topics=topicsOf(m),keys=topics.map(g=>m+'|'+g);
+ const d=el('details');d.open=open.has(m);d.ontoggle=()=>d.open?open.add(m):open.delete(m);
+ const count=el('span',null,'badge');
+ const sum=el('summary');sum.append(el('span',m),count);
+ const boxes=[];
+ const refresh=()=>{const n=keys.filter(k=>sel.has(k)).length;count.textContent=n?n+' de '+topics.length:topics.length+' temas'};
+ const set=v=>{keys.forEach(k=>v?sel.add(k):sel.delete(k));boxes.forEach(b=>b.checked=v);refresh();update()};
+ const tools=el('div',null,'row');tools.append(el('button','Todos',null,()=>set(true)),el('button','Ninguno',null,()=>set(false)));
+ const list=el('div',null,'checks');
+ topics.forEach((g,i)=>{
+  const k=keys[i],lab=el('label'),b=el('input');b.type='checkbox';b.checked=sel.has(k);boxes.push(b);
+  b.onchange=()=>{b.checked?sel.add(k):sel.delete(k);refresh();update()};
+  lab.append(b,el('span',g),el('small',GEN[m]?.[g]?'sin límite':bankOf(m,g).length+(bankOf(m,g).length===1?' fija':' fijas')));list.append(lab);
+ });
+ refresh();d.append(sum,tools,list);c.append(d);return c;
+}
+function builder(){
+ const box=el('div',null,'card builder'),info=el('p'),btn=el('button','Empezar examen a la medida',null,()=>{
+  const keys=[...sel],names=SUBJECTS.filter(m=>keys.some(k=>k.startsWith(m+'|')));
+  go('A la medida: '+(names.length===1?names[0]:names.length+' materias'),()=>build(keys,cfg.n),cfg.min);
+ });
+ const field=(label,k,max,def)=>{
+  const lab=el('label',label),i=el('input');i.type='number';i.min=1;i.max=max;i.value=cfg[k];i.inputMode='numeric';
+  i.oninput=()=>{cfg[k]=clamp(i.value,max,def);update()};
+  i.onchange=()=>i.value=cfg[k];lab.append(i);return lab;
+ };
+ const update=()=>{
+  savePrefs();const n=sel.size;btn.disabled=!n;
+  if(!n){info.textContent='Marca al menos un tema en las tarjetas.';return}
+  const share=cfg.n/n,each=Number.isInteger(share)?share:'entre '+Math.floor(share)+' y '+Math.ceil(share);
+  const avail=[...sel].reduce((s,k)=>{const [m,g]=k.split('|');return s+(GEN[m]?.[g]?MAXQ:bankOf(m,g).length)},0);
+  info.textContent=n+(n===1?' tema':' temas')+' · '+each+' preguntas por tema · '+Math.round(cfg.min*60/cfg.n)+' s por pregunta.'+(avail<cfg.n?' Solo hay '+avail+' preguntas en esos temas: el examen será de '+avail+'.':'');
+ };
+ const row=el('div',null,'row');row.append(field('Preguntas','n',MAXQ,20),field('Minutos','min',300,26));
+ box.append(el('h2','Arma tu examen'),row,info,btn);update();return {box,update};
 }
 function home(){
  view='home';
- const row=el('div',null,'row');
- if(S&&!S.done&&S.ord)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
- const go=(name,ids)=>{if(S&&!S.done)record(false);start(name,ids())};
- row.append(el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',()=>pick(20))),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',()=>Q.map((_,i)=>i))));
- const subj=el('div',null,'row');
- Object.keys(B).forEach(m=>subj.append(el('button',m,null,()=>go(m,()=>pick(10,m)))));
  const who=el('div',null,'row');who.append(el('strong',U.name),el('button','Cambiar de nombre',null,()=>{write('simipn:usuario',null);login()}));
+ const row=el('div',null,'row');
+ if(S&&!S.done)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
+ row.append(el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',()=>Q.map(shuffled),180)));
+ const b=builder(),cards=el('div',null,'cards');
+ SUBJECTS.forEach(m=>cards.append(card(m,b.update)));
  const st=el('p',sync);st.id='sync';
- $.replaceChildren(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),who,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h3','Practicar una materia (10 preguntas)'),subj,el('h2','Tus puntos débiles'),st);
- const w=weakness(),seen=Object.keys(H.q).length;
- if(!seen){$.append(el('p','Todavía no hay datos. Haz un examen diario para empezar el registro.'));return}
- $.append(el('p','Has visto '+seen+' de '+Q.length+' preguntas. Con pocos intentos por tema, toma el porcentaje como pista.'));
+ $.replaceChildren(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),who,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),cards,b.box,el('h2','Tus puntos débiles'),st);
+ if(notice){b.box.append(el('p',notice,'err'));notice=''}
+ const w=weakness(),seen=H.log.reduce((s,l)=>s+l.r.length,0);
+ if(!seen){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
+ $.append(el('p','Has respondido '+seen+' preguntas. Con pocos intentos por tema, toma el porcentaje como pista.'));
  if(w.length)$.append(table([['Tema','Aciertos','%'],...w.map(x=>[x.k,x.ok+' / '+x.v,Math.round(100*x.p)+' %'])]));
  else $.append(el('p','Ningún tema por debajo de 80 % en lo que has respondido.'));
  $.append(el('h2','Todos los intentos ('+H.log.length+')'),table(H.log.slice().reverse().map(l=>[new Date(l.at).toLocaleDateString('es-MX'),l.name,l.n+' / '+l.x])));
@@ -110,26 +180,29 @@ function home(){
 function draw(){
  if(view==='home')return;
  if(S.done)return result();
- const i=S.i,q=Q[S.ids[i]],N=S.ids.length,h=el('header'),c=el('div',null,'card');
+ const i=S.i,q=S.qs[i],N=S.qs.length,h=el('header'),c=el('div',null,'card question');
+ c.style.setProperty('--c',COLORS[q.m]);
  const time=el('strong',clock());time.id='clk';
- h.append(el('button','Inicio',null,()=>{home();scrollTo(0,0)}),el('span',(i+1)+' / '+N+' · '+q.m),time);
+ h.append(el('button','Inicio',null,()=>{home();scrollTo(0,0)}),el('span','Pregunta '+(i+1)+' de '+N),time);
+ const done=Object.keys(S.a).length,bar=el('progress');bar.max=N;bar.value=done;
+ c.append(el('p',q.m+' · '+q.g,'tag'));
  if(q.p)c.append(el('p',q.p,'card'));
  c.append(el('p',q.t));
- S.ord[i].forEach((o,k)=>c.append(el('button','ABCD'[k]+') '+o,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;save();draw()})));
+ q.o.forEach((o,k)=>c.append(el('button','ABCD'[k]+') '+o,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;save();draw()})));
  const nav=el('div',null,'row');
- const go=n=>{S.i=Math.min(N-1,Math.max(0,n));save();draw();scrollTo(0,0)};
- nav.append(el('button','← Anterior',null,()=>go(i-1)),el('button',S.mk[i]?'Quitar marca':'Marcar para revisar',null,()=>{S.mk[i]=!S.mk[i];save();draw()}),el('button','Siguiente →',null,()=>go(i+1)));
+ const move=n=>{S.i=Math.min(N-1,Math.max(0,n));save();draw();scrollTo(0,0)};
+ nav.append(el('button','← Anterior',null,()=>move(i-1)),el('button',S.mk[i]?'Quitar marca':'Marcar para revisar',null,()=>{S.mk[i]=!S.mk[i];save();draw()}),el('button','Siguiente →',null,()=>move(i+1)));
  const map=el('div',null,'map');
- S.ids.forEach((_,n)=>map.append(el('button',n+1,(S.a[n]!=null?'ans ':'')+(S.mk[n]?'mk':''),()=>go(n))));
- const fin=el('button','Terminar y calificar',null,()=>{if(fin.dataset.ok){S.done=true;record(true);draw();scrollTo(0,0)}else{fin.dataset.ok=1;fin.textContent='Toca otra vez para confirmar ('+(N-Object.keys(S.a).length)+' sin responder)'}});
- $.replaceChildren(h,c,nav,el('h3','Mapa'),map,el('p'),fin);
+ S.qs.forEach((_,n)=>map.append(el('button',n+1,(S.a[n]!=null?'ans ':'')+(S.mk[n]?'mk':''),()=>move(n))));
+ const fin=el('button','Terminar y calificar',null,()=>{if(fin.dataset.ok){S.done=true;record(true);draw();scrollTo(0,0)}else{fin.dataset.ok=1;fin.textContent='Toca otra vez para confirmar ('+(N-done)+' sin responder)'}});
+ $.replaceChildren(h,el('p','Respondidas: '+done+' · Faltan: '+(N-done)),bar,c,nav,el('h3','Mapa'),map,el('p'),fin);
 }
 function result(){
  record(true);
- let n=0;const by={};S.ids.forEach((qi,i)=>{const q=Q[qi],b=by[q.m]||(by[q.m]=[0,0]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.ids.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),el('h2','Errores y sin responder'));
- S.ids.forEach((qi,i)=>{const q=Q[qi];if(S.a[i]===q.c)return;const d=el('div',null,'card');d.append(el('strong',(i+1)+'. '+q.m+' · '+q.g));if(q.p)d.append(el('p',q.p));d.append(el('p',q.t),el('p','Tu respuesta: '+(S.a[i]??'sin responder')),el('p','Correcta: '+q.c));$.append(d)});
+ let n=0;const by={};S.qs.forEach((q,i)=>{const b=by[q.m+' · '+q.g]||(by[q.m+' · '+q.g]=[0,0]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),el('h2','Errores y sin responder'));
+ S.qs.forEach((q,i)=>{if(S.a[i]===q.c)return;const d=el('div',null,'card question');d.style.setProperty('--c',COLORS[q.m]);d.append(el('p',(i+1)+'. '+q.m+' · '+q.g,'tag'));if(q.p)d.append(el('p',q.p));d.append(el('p',q.t),el('p','Tu respuesta: '+(S.a[i]??'sin responder')),el('p','Correcta: '+q.c));$.append(d)});
 }
-setInterval(()=>{if(view==='home'&&!S?.ord)return;if(!U||!S||S.done||!S.ord)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
+setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
 const last=read('simipn:usuario');
 last?enter(last):login();

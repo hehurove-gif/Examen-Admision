@@ -1,6 +1,6 @@
 // API del simulacro. Los archivos de public/ se sirven solos; aquí solo llega /api/*.
 const MAX_USERS = 50;
-const MAX_BODY = 100_000;
+const MAX_BODY = 200_000;
 const MAX_ATTEMPTS = 3000;
 
 const json = (data, status = 200) =>
@@ -37,8 +37,8 @@ async function saveAttempt(request, env) {
     typeof a.uid === 'string' && a.uid.length <= 60 &&
     typeof a.at === 'string' && !Number.isNaN(Date.parse(a.at)) &&
     typeof a.name === 'string' && a.name.length <= 40 &&
-    Array.isArray(a.r) && a.r.length > 0 && a.r.length <= 140 &&
-    Number.isInteger(a.total) && a.total >= a.r.length && a.total <= 140 &&
+    Array.isArray(a.r) && a.r.length > 0 && a.r.length <= 200 &&
+    Number.isInteger(a.total) && a.total >= a.r.length && a.total <= 200 &&
     a.r.every((x) => typeof x?.k === 'string' && typeof x.m === 'string' && typeof x.g === 'string');
   if (!valid) return fail('Intento no válido.');
 

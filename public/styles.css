@@ -10,3 +10,17 @@ button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
 input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:0;flex:1}
 footer{max-width:720px;margin:24px auto;padding:16px;text-align:center}a{color:var(--ac)}
 table{width:100%}.err{color:var(--ac);font-weight:600}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.subject{border:2px solid var(--c);border-radius:10px;overflow:hidden;background:var(--card)}
+.subject summary{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:16px;background:var(--c);color:#fff;font-weight:700;cursor:pointer}
+.badge{font-weight:400;font-size:.85em;white-space:nowrap}
+.subject .row{padding:10px 12px 0}
+.checks{padding:8px 12px 12px}
+.checks label{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+.checks input{flex:none;width:20px;height:20px;padding:0;accent-color:var(--c)}
+.checks span{flex:1}small{opacity:.7}
+.builder label{flex:1;min-width:120px}.builder input{display:block;width:100%}
+.question{border-top:6px solid var(--c)}
+.tag{display:inline-block;margin:0;padding:2px 10px;border-radius:99px;background:var(--c);color:#fff;font-size:.85em}
+progress{width:100%;accent-color:var(--ac)}button:disabled{opacity:.5;cursor:default}
