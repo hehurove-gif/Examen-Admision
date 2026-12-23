@@ -25,24 +25,20 @@ const GEN = (() => {
 
   return {
     'Matemáticas': {
-      'Sumas': () => { const a = r(125, 4999), b = r(125, 4999), c = r(10, 999); return near(`Calcula ${a} + ${b} + ${c}.`, a + b + c, [a + b + c + 100, a + b + c - 10]); },
-      'Restas': () => { const a = r(1000, 9999), b = r(100, 6000), c = r(10, 900); return near(`Calcula ${a} − ${b} − ${c}.`, a - b - c, [a - b + c, a - b - c + 100]); },
-      'Multiplicación': () => { const a = r(12, 99), b = r(12, 99); return near(`Calcula ${a} × ${b}.`, a * b, [a * b + 10, a * b - a, a * b + b]); },
-      'División': () => { const b = r(6, 48), c = r(12, 160); return near(`Calcula ${b * c} ÷ ${b}.`, c, [c + 1, c + 10]); },
-      'Potencias': () => {
-        const a = r(2, 9), m = r(2, 6), n = r(2, 5);
+      'Operaciones': () => any([
+        () => { const a = r(3, 12), b = r(2, 9), c = r(2, 9), d = r(10, 20); return near(`¿Cuál es el valor de ${a} − ${b}[${c} − (${d} − ${c})] ÷ ${b}?`, a - (c - (d - c)), [a + (c - (d - c)), a - b]); },
+        () => { const a = r(2, 5), b = a + r(1, 4), c = r(2, 6), t = a * b * c * r(2, 9), left = t - t / a - (t - t / a) / b; return near(`Un presupuesto de $${t} se reparte así: 1/${a} en renta y, de lo que sobra, 1/${b} en transporte. ¿Cuánto queda?`, left, [t - t / a - t / b, t / b], ''); },
+      ])(),
+      'Exponentes': () => {
+        const m = r(3, 7), n = r(2, 6), k = r(2, 5);
         return any([
-          () => { const b = r(2, 12), e = b > 5 ? r(2, 3) : r(2, 5); return near(`¿Cuánto es ${b}${sup(e)}?`, b ** e, [b * e, b ** (e - 1), b ** (e + 1)]); },
-          () => q(`Simplifica x${sup(m)} · x${sup(n)}.`, `x${sup(m + n)}`, [`x${sup(m * n)}`, `x${sup(Math.abs(m - n) + 1)}`, `2x${sup(m + n)}`, `x${sup(m + n + 1)}`]),
-          () => q(`Simplifica (x${sup(m)})${sup(n)}.`, `x${sup(m * n)}`, [`x${sup(m + n)}`, `x${sup(m ** n)}`, `${n}x${sup(m)}`, `x${sup(m * n + 1)}`, `x${sup(m * n + 2)}`]),
-          () => q(`¿Cuánto es ${a}${sup(-2)}?`, `1/${a * a}`, [`−${a * a}`, `−${2 * a}`, `1/${2 * a}`, `${a * a}`, `1/${a ** 3}`]),
+          () => q(`Simplifica (x${sup(m)})${sup(k)} / x${sup(n)}.`, `x${sup(m * k - n)}`, [`x${sup(m + k - n)}`, `x${sup(m * k + n)}`, `x${sup(Math.round((m * k) / n) + 20)}`, `x${sup(m * k - n + 1)}`]),
+          () => q(`Simplifica (${k}a${sup(m)}b)² / (${k}a${sup(n)}).`, `${k}a${sup(2 * m - n)}b²`, [`a${sup(2 * m - n)}b²`, `${k}a${sup(m + 2 - n)}b²`, `${k * k}a${sup(2 * m - n)}b`, `${k}a${sup(2 * m + n)}b²`]),
         ])();
       },
       'Raíces': () => any([
-        () => { const n = r(4, 40); return near(`Calcula √${n * n}.`, n, [n * 2]); },
-        () => { const n = r(2, 12); return near(`Calcula ∛${n ** 3}.`, n, [n * n]); },
         () => { const k = r(2, 7), n = any([2, 3, 5, 6, 7, 10, 11]); return q(`Simplifica √${k * k * n}.`, rad(k, n), [rad(n, k), rad(k * k, n), rad(k + 1, n), rad(k, n + 1)]); },
-        () => { const a = r(2, 9), b = r(2, 9), n = any([2, 3, 5, 7]); return q(`Simplifica ${a}√${n} + ${b}√${n}.`, rad(a + b, n), [rad(a * b, n), rad(a + b + 1, n), rad(a + b - 1, n), rad(a + b + 2, n)]); },
+        () => { const a = r(2, 6), b = a + r(1, 4), c = r(1, a + b - 1), n = any([2, 3, 5, 7]); return q(`Simplifica √${a * a * n} + √${b * b * n} − √${c * c * n}.`, rad(a + b - c, n), [rad(a + b + c, n), rad(a * b, n), rad(a + b - c + 1, n), `√${(a * a + b * b - c * c) * n}`]); },
       ])(),
       'Logaritmos': () => {
         const b = any([2, 3, 4, 5, 6, 7, 10]), top = b > 5 ? 4 : 6, m = r(1, top), n = r(1, top);
@@ -96,3 +92,11 @@ const GEN = (() => {
     },
   };
 })();
+
+/* Nombre anterior → clave del temario. Sirve para los generadores y para el historial ya guardado */
+const ALIAS = {"Matemáticas":{"Operaciones":"2.1.2","Sumas":"2.1.2","Restas":"2.1.2","Multiplicación":"2.1.2","División":"2.1.2","Potencias":"2.2.3","Exponentes":"2.2.3","Raíces":"2.2.3","Logaritmos":"3.1.2","Exponenciales":"3.1.2","Porcentajes":"2.1.3","Proporcionalidad":"2.1.3","Ecuaciones lineales":"2.3.3","Ecuaciones cuadráticas":"2.4.2","Factorización":"2.2.5","Productos notables":"2.2.4","Sistemas":"2.3.4","Desigualdades":"5.1.2","Sucesiones":"1.1.1","Imaginación espacial":"1.2.3","Distancia":"4.1.1","Recta":"4.1.2","Pitágoras":"3.2.2","Trigonometría":"3.3.3","Círculo":"3.2.4","Circunferencia":"4.2.1","Parábola":"4.2.2","Coordenadas polares":"4.3.1","Funciones":"5.1.1","Límites":"5.1.4","Derivadas":"5.2.3","Máximos y mínimos":"5.2.5","Integrales":"6.1.3","Probabilidad":"7.1.4","Conjuntos":"7.1.1","Estadística":"7.2.4"},"Física":{"Unidades":"1.1.1","Vectores":"1.2.3","Estática":"1.3.3","Cinemática":"1.4.1","Leyes de Newton":"1.5.2","Energía":"1.5.12","Fluidos":"1.6.15","Termodinámica":"1.7.1","Electrostática":"1.8.10","Ley de Ohm":"1.9.7","Circuitos":"1.9.10","Electroquímica":"1.10.1","Electromagnetismo":"1.11.23","Ondas":"1.12.1"},"Química":{"Materia":"1.1.4","Átomo":"1.2.3","Tabla periódica":"1.3.2","Enlace":"1.4.2","Nomenclatura":"1.5.2","Reacciones":"2.1.3","Balanceo":"2.1.4","Mol":"2.2.1","Orgánica":"2.3.8","Gases":"3.2.4","Disoluciones":"3.3.4","Termoquímica":"4.1.1","Cinética":"4.2.4","Ácidos y bases":"4.3.5"}};
+for (const m in GEN) {
+  const by = {};
+  for (const [name, f] of Object.entries(GEN[m])) (by[ALIAS[m][name]] ||= []).push(f);
+  GEN[m] = Object.fromEntries(Object.entries(by).map(([g, l]) => [g, () => l[Math.floor(Math.random() * l.length)]()]));
+}

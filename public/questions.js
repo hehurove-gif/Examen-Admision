@@ -1,4 +1,5 @@
-// Formato: [pregunta, CORRECTA, distractor, distractor, distractor]; las opciones se mezclan al cargar
+// Formato: [pregunta, CORRECTA, distractor, distractor, distractor]; las opciones se mezclan al cargar.
+// G: clave del subtema (temario.js) de cada pregunta, en el mismo orden. T: textos base.
 const B = {
 "Matemáticas": [
 ["¿Qué número sigue en la sucesión 3, 7, 15, 31, 63, …?","127","126","95","125"],
@@ -37,7 +38,32 @@ const B = {
 ["Calcula ∫ (1/x) dx, con x > 0.","ln x + C","−1/x² + C","x⁰ + C","eˣ + C"],
 ["Al lanzar dos dados justos, ¿cuál es la probabilidad de que la suma sea 7?","1/6","7/36","1/12","5/36"],
 ["Una urna tiene 4 bolas rojas y 6 azules. Se sacan dos sin reemplazo. ¿Probabilidad de que ambas sean rojas?","2/15","4/25","1/5","2/5"],
-["Si A = {1,2,3,4} y B = {3,4,5}, ¿cuál es A ∩ B?","{3,4}","{1,2,3,4,5}","{1,2}","{5}"]
+["Si A = {1,2,3,4} y B = {3,4,5}, ¿cuál es A ∩ B?","{3,4}","{1,2,3,4,5}","{1,2}","{5}"],
+["Relaciona cada propiedad con su ejemplo.\n1) Conmutativa  2) Asociativa  3) Distributiva  4) Inverso aditivo\nA) 3(x + 2) = 3x + 6  B) 5 + (−5) = 0  C) a·b = b·a  D) (2 + 3) + 4 = 2 + (3 + 4)","1C, 2D, 3A, 4B","1D, 2C, 3A, 4B","1C, 2A, 3D, 4B","1C, 2D, 3B, 4A"],
+["Una cisterna está llena a 3/4 de su capacidad. Se usa 1/3 del agua que contiene. ¿Qué fracción de la capacidad queda?","1/2","5/12","1/4","2/3"],
+["¿Cuál es el valor de 8 − 3[2 − (5 − 9)] ÷ 2?","−1","15","1","17"],
+["Una mezcla de 120 kg lleva cemento y arena en razón 3 : 5. ¿Cuántos kilogramos de arena tiene?","75","45","72","48"],
+["«El doble de un número, disminuido en cinco, equivale a la tercera parte del número, más diez». ¿Qué ecuación lo representa?","2x − 5 = x/3 + 10","2(x − 5) = x/3 + 10","2x − 5 = (x + 10)/3","5 − 2x = x/3 + 10"],
+["Simplifica (x² − 4)/(x² + x − 6), con x ≠ 2 y x ≠ −3.","(x + 2)/(x + 3)","(x − 2)/(x + 3)","(x + 2)/(x − 3)","−4/(x − 6)"],
+["Suma 1/(x − 1) + 1/(x + 1).","2x/(x² − 1)","2/(2x)","2/(x² − 1)","1/x"],
+["Simplifica √50 + √18 − √8.","6√2","√60","10√2","4√2"],
+["Relaciona cada producto con su desarrollo.\n1) (a + b)²  2) (a + b)(a − b)  3) (x + a)(x + b)  4) (a − b)³\nA) a² − b²  B) x² + (a + b)x + ab  C) a³ − 3a²b + 3ab² − b³  D) a² + 2ab + b²","1D, 2A, 3B, 4C","1A, 2D, 3B, 4C","1D, 2A, 3C, 4B","1D, 2B, 3A, 4C"],
+["Al factorizar por completo 2x³ − 18x se obtiene:","2x(x − 3)(x + 3)","2x(x − 9)","2(x − 3)(x² + 3)","x(2x − 9)(x + 2)"],
+["¿Cuál de estas relaciones NO define a y como función de x?","x = y²","y = x²","y = 3x − 1","y = |x|"],
+["Si f(x) = 3x − 4, ¿cuánto vale f(a + 2)?","3a + 2","3a − 2","3a + 6","3a − 4"],
+["Para resolver 5x − 7 = 18 se suma 7 en ambos miembros y después se divide entre 5. ¿Qué propiedades de la igualdad se usaron, en orden?","aditiva y después multiplicativa","multiplicativa y después aditiva","reflexiva y después transitiva","simétrica y después aditiva"],
+["Un plan cobra $90 fijos más $3 por cada GB. Si el recibo fue de $147, ¿cuántos GB se usaron?","19","49","30","21"],
+["Para una función se vendieron 200 boletos, de adulto ($60) y de niño ($35), y se reunieron $10 000. ¿Cuántos boletos de niño se vendieron?","80","120","60","95"],
+["La altura de una pelota, en metros, es h(t) = −5t² + 20t. ¿Cuál es su altura máxima?","20 m","40 m","15 m","2 m"],
+["Un terreno rectangular de 84 m² tiene un largo 5 m mayor que su ancho. ¿Cuánto mide el ancho?","7 m","12 m","6 m","14 m"],
+["¿Qué término sigue en A1, C4, E9, G16, …?","I25","H25","I20","J25"],
+["¿Qué expresión genera 2, 5, 10, 17, …, con n = 1, 2, 3, …?","n² + 1","3n − 1","2n + 1","n² − 1"],
+["¿Cuál de estas letras mayúsculas tiene dos ejes de simetría?","H","A","E","S"],
+["La expresión 1 − sen²θ es igual a:","cos²θ","tan²θ","sec²θ","cos θ"],
+["Deriva f(x) = (2x + 1)⁵.","10(2x + 1)⁴","5(2x + 1)⁴","10x⁴","(2x + 1)⁴"],
+["Calcula ∫ 2x·e^(x²) dx.","e^(x²) + C","2e^(x²) + C","x²·e^(x²) + C","eˣ + C"],
+["De un grupo de 6 personas se eligen presidente y secretario. ¿De cuántas formas puede hacerse?","30","15","36","12"],
+["El grupo A obtuvo 8, 8, 8, 8 y el grupo B obtuvo 6, 10, 6, 10. ¿Qué afirmación es correcta?","B tiene mayor desviación estándar","A tiene mayor desviación estándar","Tienen la misma dispersión porque coincide el promedio","B tiene mayor mediana"]
 ],
 "Comprensión lectora": [
 ["T1|¿Cuál es la idea principal del texto?","La memoria se fortalece más al recuperar la información que al releerla.","Releer es inútil en cualquier caso.","Los exámenes deben eliminarse.","Dormir sustituye al estudio."],
@@ -58,8 +84,10 @@ const B = {
 ["T4|¿Qué requisito se menciona?","Registrarse con credencial vigente","Pagar una cuota anual","Ser mayor de 30 años","Tener bicicleta propia"],
 ["T4|¿Cuál de estas afirmaciones es una opinión?","«Es la mejor idea que ha tenido la escuela», dijo una alumna.","El programa inicia con 40 bicicletas.","El préstamo dura dos horas.","Hay tres estaciones."],
 ["T4|Según la nota, quien entrega tarde:","pierde el préstamo una semana","paga una multa en efectivo","es expulsado","no recibe sanción"],
-["¿Qué relación es análoga a LIBRO : BIBLIOTECA?","cuadro : museo","autor : novela","hoja : árbol","lápiz : papel"],
-["Ordena: 1) Por último, se anotan los resultados. 2) Primero se plantea una hipótesis. 3) Después se diseña el experimento. 4) Luego se realiza.","2, 3, 4, 1","3, 2, 4, 1","2, 4, 3, 1","1, 2, 3, 4"]
+["Ordena: 1) Por último, se anotan los resultados. 2) Primero se plantea una hipótesis. 3) Después se diseña el experimento. 4) Luego se realiza.","2, 3, 4, 1","3, 2, 4, 1","2, 4, 3, 1","1, 2, 3, 4"],
+["T5|¿Qué función cumple la primera oración?","Presenta la tesis","Es un contraargumento","Resume la conclusión","Da un ejemplo"],
+["T5|La intención principal del autor es:","convencer","describir un paisaje","contar una experiencia","dar instrucciones de manejo"],
+["T5|¿Cuál de estas es una idea secundaria que apoya la tesis?","Las ciclovías cuestan menos que ampliar avenidas.","La bicicleta debe ser prioridad en las ciudades.","Los autos deben prohibirse.","Todas las avenidas están saturadas."]
 ],
 "Competencia escrita": [
 ["¿Qué opción está escrita correctamente?","Ojalá haya terminado antes de que llegues.","Ojalá halla terminado antes de que llegues.","Ojalá allá terminado antes de que llegues.","Ojalá aya terminado antes de que llegues."],
@@ -69,19 +97,21 @@ const B = {
 ["¿Qué oración presenta solecismo?","Se los dije a ellos ayer (una sola noticia).","Se lo dije a ellos ayer.","Les di la noticia ayer.","A ellos les conté todo."],
 ["Sinónimo de «efímero»:","pasajero","eterno","enorme","frágil"],
 ["Antónimo de «prolijo» (extenso en exceso):","conciso","detallado","cuidadoso","confuso"],
-["En «Los alumnos resolvieron el examen», el objeto directo es:","el examen","los alumnos","resolvieron","no tiene"],
-["¿Qué palabra es un adverbio?","rápidamente","rapidez","rápido (en «auto rápido»)","rapidísimo (en «tren rapidísimo»)"],
 ["Elige el uso correcto de la coma.","Luis, trae el cuaderno.","Luis trae, el cuaderno de ayer.","El perro de Ana, ladra mucho.","Compré pan, y, leche."],
 ["Conector adecuado: «Estudió mucho; ___, no logró terminar a tiempo».","sin embargo","por lo tanto","además","es decir"],
 ["¿Qué palabra está mal escrita?","exhuberante","exhibir","exhalar","exhortar"],
 ["Parónimos: «El juez dictó la ___».","sentencia","sentensia","sentienda","asentencia"],
-["La oración «Cierra la puerta» está en modo:","imperativo","indicativo","subjuntivo","infinitivo"],
 ["¿Qué opción es una oración compuesta subordinada?","Saldremos cuando deje de llover.","Saldremos mañana temprano.","Llueve mucho.","Ana y Luis salieron."],
 ["En una cita textual de un autor se deben usar:","comillas y la referencia","solo mayúsculas","paréntesis sin referencia","puntos suspensivos al inicio y al final"],
 ["La parte de un ensayo donde se presenta la tesis es:","la introducción","la bibliografía","el anexo","el índice"],
 ["¿Cuál está bien puntuada?","Tengo tres metas: estudiar, practicar y descansar.","Tengo tres metas, estudiar: practicar y descansar.","Tengo tres metas estudiar, practicar, y: descansar.","Tengo: tres metas estudiar practicar y descansar."],
 ["Completa: «Voy ___ ver si hay café».","a","ha","ah","á"],
-["¿Qué significa el prefijo «hemi-»?","mitad","sangre","fuera de","muchos"]
+["Elige la oración correcta.","No había nadie en el salón.","No había alguien en el salón.","Había nadie en el salón.","Nadie no había en el salón."],
+["¿Qué oración usa correctamente el gerundio?","Entró al salón cantando.","Se cayó, rompiéndose el brazo una semana después.","Envió una caja conteniendo libros.","Se aprobó una ley regulando el transporte."],
+["¿Qué oración usa bien las mayúsculas?","El lunes visitaremos el Instituto Politécnico Nacional.","El Lunes visitaremos el Instituto Politécnico Nacional.","El lunes visitaremos el instituto politécnico nacional.","El lunes Visitaremos el Instituto Politécnico Nacional."],
+["¿Qué oración presenta dequeísmo?","Pienso de que tienes razón.","Me acordé de que era tarde.","Estoy seguro de que vendrá.","Se trata de que todos participen."],
+["Completa: «Confío ___ tu palabra».","en","de","a","por"],
+["¿Cuál oración rompe la unidad temática? 1) Las abejas polinizan muchos cultivos. 2) Sin ellas bajaría la producción de fruta. 3) Mi primo colecciona timbres. 4) Por eso conviene proteger sus colmenas.","La 3","La 1","La 2","La 4"]
 ],
 "Física": [
 ["¿Cuál es una unidad fundamental del SI?","kilogramo","newton","joule","watt"],
@@ -100,7 +130,13 @@ const B = {
 ["Dos resistencias de 6 Ω y 3 Ω en paralelo equivalen a:","2 Ω","9 Ω","4.5 Ω","18 Ω"],
 ["En una celda galvánica, la oxidación ocurre en el:","ánodo","cátodo","puente salino","voltímetro"],
 ["Mover un imán dentro de una bobina produce una corriente. Esto se llama:","inducción electromagnética","efecto fotoeléctrico","electrólisis","efecto Joule"],
-["Una onda de 50 Hz y longitud de onda 4 m viaja a:","200 m/s","12.5 m/s","54 m/s","0.08 m/s"]
+["Una onda de 50 Hz y longitud de onda 4 m viaja a:","200 m/s","12.5 m/s","54 m/s","0.08 m/s"],
+["Un bloque de 600 g ocupa 200 cm³. ¿Cuál es su densidad en kg/m³?","3000","3","300","120"],
+["Un resorte se estira 4 cm con una fuerza de 10 N. ¿Cuánto se estira con 25 N?","10 cm","8 cm","16 cm","6.25 cm"],
+["Un motor sube 20 kg a 3 m de altura en 6 s (g = 10 m/s²). ¿Qué potencia media desarrolla?","100 W","600 W","10 W","360 W"],
+["Dos autos separados 300 km parten a la vez, uno hacia el otro, a 60 km/h y 90 km/h. ¿En cuánto tiempo se encuentran?","2 h","10 h","5 h","3.3 h"],
+["¿Qué carga almacena un capacitor de 4 µF conectado a 12 V?","48 µC","3 µC","16 µC","0.33 µC"],
+["Mientras una ambulancia se acerca, la frecuencia de la sirena que percibe una persona quieta es:","mayor que la emitida","menor que la emitida","igual a la emitida","cero"]
 ],
 "Química": [
 ["¿Cuál es una mezcla homogénea?","agua salada filtrada","agua con arena","granito","agua con aceite"],
@@ -119,18 +155,22 @@ const B = {
 ["La molaridad de 0.5 mol de soluto en 250 mL de disolución es:","2 M","0.5 M","0.125 M","125 M"],
 ["Una reacción que libera calor es:","exotérmica","endotérmica","isotérmica","adiabática"],
 ["Una disolución con pH 3 es:","ácida","básica","neutra","anfótera"],
-["Un catalizador:","disminuye la energía de activación","desplaza el equilibrio hacia los productos","se consume totalmente","aumenta el cambio de entalpía"]
+["Un catalizador:","disminuye la energía de activación","desplaza el equilibrio hacia los productos","se consume totalmente","aumenta el cambio de entalpía"],
+["En N₂ + 3H₂ → 2NH₃ se tienen 2 mol de N₂ y 3 mol de H₂. ¿Cuál es el reactivo limitante?","H₂","N₂","NH₃","ninguno"],
+["Relaciona cada reacción con su tipo.\n1) CaCO₃ → CaO + CO₂  2) Zn + 2HCl → ZnCl₂ + H₂  3) NaOH + HCl → NaCl + H₂O\nA) neutralización  B) descomposición  C) sustitución simple","1B, 2C, 3A","1C, 2B, 3A","1B, 2A, 3C","1A, 2C, 3B"],
+["¿Qué número cuántico indica la forma del orbital?","secundario (l)","principal (n)","magnético (m)","de espín (s)"]
 ],
 "Biología": [
 ["¿Qué organelo produce la mayor parte del ATP?","mitocondria","ribosoma","lisosoma","aparato de Golgi"],
 ["Una célula procariota carece de:","núcleo definido","membrana","ribosomas","material genético"],
 ["La mitosis produce:","dos células genéticamente iguales","cuatro gametos distintos","una célula con el doble de ADN","dos células haploides"],
 ["En la fotosíntesis se libera:","oxígeno","dióxido de carbono","nitrógeno","metano"],
-["La síntesis de ARN a partir de ADN se llama:","transcripción","traducción","replicación","mutación"],
 ["Si se cruzan dos heterocigotos Aa, la proporción esperada de fenotipo recesivo es:","1/4","1/2","3/4","0"],
 ["La selección natural fue propuesta principalmente por:","Darwin y Wallace","Mendel","Pasteur","Hooke"],
 ["El transporte de agua a través de una membrana semipermeable es:","ósmosis","fagocitosis","transporte activo","exocitosis"],
-["En una cadena alimentaria, las plantas son:","productores","consumidores primarios","descomponedores","consumidores secundarios"]
+["En una cadena alimentaria, las plantas son:","productores","consumidores primarios","descomponedores","consumidores secundarios"],
+["Para observar un insecto completo con relieve se usa el microscopio:","estereoscópico","óptico compuesto","electrónico de transmisión","de contraste de fases"],
+["Ordena de menor a mayor nivel de organización: 1) célula  2) órgano  3) tejido  4) organismo","1, 3, 2, 4","1, 2, 3, 4","3, 1, 2, 4","4, 2, 3, 1"]
 ],
 "Historia y entorno": [
 ["El Grito de Dolores ocurrió en:","1810","1821","1857","1910"],
@@ -142,24 +182,32 @@ const B = {
 ["La crisis mundial de 1929 comenzó con:","el desplome de la bolsa de Nueva York","la crisis petrolera árabe","la caída del Muro de Berlín","la Primera Guerra Mundial"],
 ["El modelo de sustitución de importaciones buscaba:","fortalecer la industria nacional","abrir por completo el mercado","eliminar la industria","depender de bienes extranjeros"],
 ["El TLCAN entró en vigor en:","1994","1982","2000","1968"],
-["Una característica del neoliberalismo es:","la privatización de empresas públicas","la economía centralmente planificada","el aumento del proteccionismo","la colectivización de la tierra"]
+["Una característica del neoliberalismo es:","la privatización de empresas públicas","la economía centralmente planificada","el aumento del proteccionismo","la colectivización de la tierra"],
+["¿Qué corriente sostiene que la base económica condiciona la vida política, social y cultural?","materialismo histórico","positivismo","historicismo","escuela de los Annales"],
+["Ordena: 1) Crisis de los misiles  2) Caída del Muro de Berlín  3) Plan Marshall  4) Llegada del hombre a la Luna","3, 1, 4, 2","1, 3, 4, 2","3, 4, 1, 2","2, 1, 4, 3"]
 ],
 "Inglés": [
-["She ___ to school every day.","goes","go","going","gone"],
-["We ___ TV when the lights went out.","were watching","are watching","watch","have watch"],
-["I have lived here ___ 2020.","since","for","from","during"],
-["How ___ money do you need?","much","many","long","often"],
-["This phone is ___ than the old one.","faster","fastest","more fast","the faster"],
-["My father's sister is my:","aunt","niece","cousin","uncle"],
-["\"Can I try this on?\" is usually said in a:","clothing store","library","bank","cinema"],
-["If it rains tomorrow, we ___ at home.","will stay","stayed","would stayed","staying"],
-["They ___ to Oaxaca last summer.","went","have go","goes","going"],
-["\"Ana has been working as a nurse for five years.\" This means Ana:","is still a nurse","stopped being a nurse","will become a nurse","was a nurse only five days"]
+["T6|Where is Laura from?","Puebla","Mexico City","Oaxaca","Toluca"],
+["T6|What does Laura's father do?","He is a bus driver.","He is a dentist.","He is a cook.","He is a student."],
+["T6|Who is Diego?","Laura's brother","Laura's cousin","Laura's father","Laura's classmate"],
+["T6|What does the family usually do together on weekends?","They cook.","They go to the movies.","They ride the bus.","They play soccer."],
+["T7|What is the reviewer's overall opinion?","Good sound, but uncomfortable for long use","The headphones are perfect","The sound is disappointing","The delivery took too long"],
+["T7|Which problem does the reviewer mention?","The headphones are heavy.","The battery is weak.","The sound is too low.","The price is too high."],
+["T7|In the text, «However» introduces:","a contrast","an example","a cause","a conclusion"],
+["T8|What will change next Monday?","The library will have longer hours on some days.","The library will close until March.","Students will not need an ID.","The coffee area will open."],
+["T8|What must students do after 8 p.m.?","Show their ID","Pay a fee","Leave the library","Go to the coffee area"],
+["«Please turn off your phones and keep your tickets until the end of the show.» What are you asked to keep?","your ticket","your phone on","your seat empty","your receipt at home"],
+["«A young engineer travels to Mars to repair a broken station and discovers she is not alone.» What kind of film is this?","science fiction","romantic comedy","documentary","western"],
+["«Wanted: part-time waiter. Friday to Sunday, evenings only. No experience required.» Which statement is true?","No previous experience is needed.","The job is full-time.","The shifts are in the morning.","Work starts on Monday."]
 ]};
-const G = {"Matemáticas": ["Sucesiones", "Sucesiones", "Imaginación espacial", "Proporcionalidad", "Porcentajes", "Estadística", "Exponentes", "Factorización", "Productos notables", "Ecuaciones lineales", "Ecuaciones cuadráticas", "Sistemas", "Sistemas", "Desigualdades", "Logaritmos", "Exponenciales", "Pitágoras", "Trigonometría", "Trigonometría", "Círculo", "Distancia", "Recta", "Recta", "Circunferencia", "Parábola", "Coordenadas polares", "Funciones", "Límites", "Derivadas", "Derivadas", "Máximos y mínimos", "Integrales", "Integrales", "Integrales", "Probabilidad", "Probabilidad", "Conjuntos"], "Comprensión lectora": ["Idea principal", "Inferencia", "Vocabulario", "Inferencia", "Inferencia", "Idea principal", "Detalles", "Inferencia", "Conectores", "Detalles", "Narrador", "Tono", "Figuras retóricas", "Inferencia", "Propósito", "Detalles", "Hecho u opinión", "Detalles", "Analogías", "Orden de ideas"], "Competencia escrita": ["Ortografía", "Concordancia", "Acentuación", "Ortografía", "Gramática", "Sinónimos y antónimos", "Sinónimos y antónimos", "Gramática", "Gramática", "Puntuación", "Conectores", "Ortografía", "Parónimos", "Verbos", "Oraciones", "Redacción", "Redacción", "Puntuación", "Ortografía", "Vocabulario"], "Física": ["Unidades", "Unidades", "Vectores", "Estática", "Cinemática", "Cinemática", "Leyes de Newton", "Energía", "Fluidos", "Termodinámica", "Termodinámica", "Electrostática", "Ley de Ohm", "Circuitos", "Electroquímica", "Electromagnetismo", "Ondas"], "Química": ["Materia", "Átomo", "Átomo", "Tabla periódica", "Enlace", "Nomenclatura", "Reacciones", "Balanceo", "Mol", "Mol", "Orgánica", "Orgánica", "Gases", "Disoluciones", "Termoquímica", "Ácidos y bases", "Cinética"], "Biología": ["Célula", "Célula", "Reproducción celular", "Metabolismo", "Genética", "Genética", "Evolución", "Transporte celular", "Ecología"], "Historia y entorno": ["Independencia", "Siglo XIX", "Reforma", "Porfiriato", "Revolución", "Cardenismo", "Economía mundial", "Modelos económicos", "México reciente", "Modelos económicos"], "Inglés": ["Present simple", "Past continuous", "Since y for", "Much y many", "Comparativos", "Vocabulario", "Situaciones", "Condicional", "Past simple", "Present perfect"]};
+const G = {"Matemáticas":["1.1.1","1.1.1","1.2.3","2.1.3","2.1.3","7.2.4","2.2.3","2.2.5","2.2.4","2.3.3","2.4.2","2.3.4","2.3.4","5.1.2","3.1.2","3.1.2","3.2.2","3.3.3","3.3.3","3.2.4","4.1.1","4.1.2","4.1.2","4.2.1","4.2.2","4.3.1","5.1.1","5.1.4","5.2.3","5.2.4","5.2.5","6.1.3","6.3.1","6.1.3","7.1.4","7.1.7","7.1.1","2.1.1","2.1.2","2.1.2","2.1.3","2.2.1","2.2.2","2.2.2","2.2.3","2.2.4","2.2.5","2.3.1","2.3.1","2.3.2","2.3.3","2.3.4","2.4.1","2.4.2","1.1.2","1.1.3","1.2.2","3.3.2","5.2.4","6.2.1","7.1.2","7.2.6"],"Comprensión lectora":["1.1.2.1","1.1.2.2","1.1.2.1","1.1.2.2","1.1.2.2","1.1.2.1","1.1.2.1","1.1.2.2","1.1.1.2","1.1.2.1","1.2.1.2","1.2.2.1","1.2.3.1","1.2.2.2","1.3.2.4","1.3.1.2","1.3.2.1","1.3.2.2","1.1.1.2","1.1.1.1","1.1.2.3","1.1.1.3"],"Competencia escrita":["2.2.3","2.1.1.2","2.3.1.2","2.4.3.2","2.4.1","2.2.1","2.2.2","2.3.2","2.1.2.5","2.3.1.3","2.3.1.3","2.1.3.1","2.4.4.5","2.4.4.4","2.3.2","2.2.3","2.1.1.3","2.4.3.1","2.3.1.1","2.4.1","2.1.2.5","2.1.2.2"],"Física":["1.1.1","1.1.1","1.2.3","1.3.3","1.4.1","1.4.1","1.5.2","1.5.12","1.6.15","1.7.8","1.7.1","1.8.10","1.9.7","1.9.10","1.10.1","1.11.23","1.12.1","1.6.2","1.6.6","1.5.9","1.4.1","1.8.16","1.12.14"],"Química":["1.1.4","1.2.3","1.2.3","1.3.2","1.4.2","1.5.2","2.1.3","2.1.4","2.2.1","3.2.2","2.3.8","2.4.1","3.2.4","3.3.4","4.1.1","4.3.5","4.2.4","2.2.4","1.6.3","1.2.7"],"Biología":["1.2.5","1.2.3","1.4.5","1.3.3","1.5.5","1.6.1","1.2.5","1.7.5","1.1.5","1.1.6"],"Historia y entorno":["1.2.5","1.3.1","1.3.2","1.3.4","1.4.2","1.4.3","2.2.1","2.5.2","1.6.3","1.6.1","1.1.2","2.3.4"],"Inglés":["1.1.1.2","1.1.2.1","1.1.1.1","1.2.2","1.4.3","1.4.1","1.3.2","1.7.1","1.7.2","1.3.1","1.6.1","1.5.1"]};
 const T = {
 T1:"Muchos estudiantes repasan leyendo varias veces sus apuntes. Al hacerlo, el contenido les resulta cada vez más familiar y creen dominarlo. Sin embargo, reconocer no es lo mismo que recordar. Intentar evocar una idea sin verla exige esfuerzo, y ese esfuerzo es parte de lo que consolida el aprendizaje. Por eso, hacerse preguntas suele rendir más que releer.",
 T2:"Las ciudades suelen registrar temperaturas más altas que las zonas rurales cercanas. El asfalto y los techos oscuros absorben radiación durante el día y la liberan lentamente al anochecer. El campo, en cambio, conserva vegetación que da sombra y enfría el aire al transpirar. La diferencia se percibe sobre todo por la noche.",
 T3:"Volví a la casa en octubre. El reloj tosía las horas como cuando mi abuelo le daba cuerda los domingos. Ahora estaba quieto. Tuve la llave en la mano mucho rato. Si la giraba yo, tendría que aceptar que él ya no iba a hacerlo.",
-T4:"El lunes arranca el préstamo de bicicletas en el plantel, con 40 unidades repartidas en tres estaciones. Para usarlas hay que registrarse con credencial vigente. Cada préstamo dura dos horas; quien entregue tarde quedará suspendido del servicio una semana. «Es la mejor idea que ha tenido la escuela», dijo una alumna."
+T4:"El lunes arranca el préstamo de bicicletas en el plantel, con 40 unidades repartidas en tres estaciones. Para usarlas hay que registrarse con credencial vigente. Cada préstamo dura dos horas; quien entregue tarde quedará suspendido del servicio una semana. «Es la mejor idea que ha tenido la escuela», dijo una alumna.",
+T5:"Usar la bicicleta para trayectos cortos debería ser una prioridad en las ciudades. Primero, reduce el número de autos en las calles. Segundo, mejora la salud de quien la usa. Además, construir ciclovías cuesta menos que ampliar avenidas. Por todo ello, los gobiernos locales tendrían que destinarles más presupuesto.",
+T6:"Hi! My name is Laura. I'm nineteen and I'm from Puebla. I live with my parents and my younger brother, Diego. My mom is a dentist and my dad drives a city bus. On weekends we usually cook together, and then Diego and I play video games.",
+T7:"★★★☆☆ I bought these headphones two weeks ago. The sound is excellent and the battery lasts all day. However, they are heavier than my old ones, and after an hour my ears start to hurt. Delivery was fast. I would recommend them for short trips, not for studying all afternoon.",
+T8:"City Library News: Starting next Monday, the main library will stay open until 10 p.m. from Monday to Thursday. Students need to show their ID after 8 p.m. The coffee area will be closed for repairs until March."
 };

@@ -1,6 +1,6 @@
 # Simulacro IPN (Ingeniería y Físico Matemáticas)
 
-140 preguntas originales de práctica más preguntas generadas (`public/generadores.js`), con examen a la medida por tema, de hasta 200 preguntas. No son reactivos del examen real y el reparto por materia es una estimación.
+Preguntas originales de práctica (`public/questions.js`) y generadas (`public/generadores.js`), organizadas según el temario oficial (`public/temario.js`: materia → área → subtema, área ICFM). No son reactivos del examen real. El examen completo toma 140 con un reparto estimado por materia; a la medida se eligen áreas o subtemas, hasta 200 preguntas. Los subtemas marcados como «pendiente» todavía no tienen preguntas.
 
 Cloudflare Worker + D1. La página está en `public/`, la API en `src/index.js`.
 
