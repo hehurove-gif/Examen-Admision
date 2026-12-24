@@ -61,7 +61,7 @@ async function load(){
  }catch(e){status('No se pudo leer el historial: '+e.message)}
 }
 async function login(){
- view='login';U=null;S=null;
+ view='login';U=null;S=null;picked=null;
  const msg=el('p','Cargando nombres…'),list=el('div',null,'row'),form=el('form',null,'row'),input=el('input');
  input.placeholder='Tu nombre o apodo';input.maxLength=30;input.required=true;
  const btn=el('button','Entrar como nuevo');btn.type='submit';form.append(input,btn);
@@ -259,8 +259,11 @@ function item(n,x){
  return out.join('\n');
 }
 function examReport(s){
- const rows=s.qs.map((q,i)=>({...q,resp:s.a[i]??null,ok:s.a[i]===q.c?1:0})),bad=rows.filter(x=>!x.ok);
- return [PROMPT,'','## Examen: '+s.name,'Aciertos: '+(rows.length-bad.length)+' de '+rows.length,'',...summary(rows),'','## Preguntas falladas o sin responder ('+bad.length+')','',...bad.map((x,i)=>item(i+1,x)+'\n')].join('\n');
+ return report(s.name,s.qs.map((q,i)=>({...q,resp:s.a[i]??null,ok:s.a[i]===q.c?1:0})));
+}
+function report(name,rows,extra=[]){
+ const bad=rows.filter(x=>!x.ok);
+ return [PROMPT,'','## Examen: '+name,...extra,'Aciertos: '+(rows.length-bad.length)+' de '+rows.length,'',...summary(rows),'','## Preguntas falladas o sin responder ('+bad.length+')','',...bad.map((x,i)=>item(i+1,x)+'\n')].join('\n');
 }
 /* Historial: cada pregunta fallada una vez, las 80 más recientes */
 function historyReport(){
@@ -269,9 +272,12 @@ function historyReport(){
  const bad=[...miss.values()].reverse().slice(0,80).map(a=>{const q=BYID.get(a.k);return {m:a.m,g:a.g,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,e:q?.e,c:a.c??q?.c,resp:a.resp,n:a.n}});
  return [PROMPT,'','## Historial','Exámenes: '+H.log.length+' · Respuestas: '+rows.length+' · Aciertos: '+rows.filter(a=>a.ok).length,'',...summary(rows),'','## Preguntas falladas ('+bad.length+' de '+miss.size+')','',...bad.map((x,i)=>item(i+1,x)+'\nVeces fallada: '+x.n+'\n')].join('\n');
 }
+function saveMd(text,name){
+ const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown'}));a.download=name+'.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
 function exporter(title,make,file){
  const box=el('div',null,'card'),msg=el('p','Copia el reporte y pégalo en la IA que prefieras, o descárgalo y adjúntalo.'),row=el('div',null,'row');
- const download=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([make()],{type:'text/markdown'}));a.download=file+'-'+new Date().toLocaleDateString('en-CA')+'.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ const download=()=>saveMd(make(),file+'-'+new Date().toLocaleDateString('en-CA'));
  row.append(el('button','Copiar reporte',null,async()=>{try{await navigator.clipboard.writeText(make());msg.textContent='Copiado. Pégalo en tu IA.'}catch(e){msg.textContent='No se pudo copiar: usa «Descargar».'}}),el('button','Descargar .md',null,download));
  box.append(el('strong',title),msg,row);return box;
 }
@@ -299,19 +305,50 @@ function review(items){
 /* Reconstruye un intento guardado; el texto base y los datos que falten salen del banco */
 function restore(a){
  const same=Q.filter(q=>qid(q).slice(0,300)===a.k),q=same.find(q=>q.c===a.c)||same[0];
- return {m:a.m,g:a.g,ok:a.ok,resp:a.resp,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,e:a.e??q?.e,c:a.c??q?.c,o:a.o??(q&&[...q.o].sort())};
+ return {m:a.m,g:a.g,ok:a.ok,resp:a.resp,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,lv:q?.lv,e:a.e??q?.e,c:a.c??q?.c,o:a.o??(q&&[...q.o].sort())};
 }
 const when=l=>new Date(l.at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+/* Un .md por examen; la fecha y la hora en el nombre evitan que se encimen */
+const fileName=l=>{
+ const d=new Date(l.at),two=n=>String(n).padStart(2,'0');
+ const name=l.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
+ return 'simulacro-'+d.toLocaleDateString('en-CA')+'-'+two(d.getHours())+two(d.getMinutes())+two(d.getSeconds())+'-'+name;
+};
+const attemptReport=l=>report(l.name,l.r.map(restore),['Fecha: '+when(l),...(l.x<l.total?['Respondidas: '+l.x+' de '+l.total]:[])]);
+/* uid de los exámenes marcados; null mientras no se está seleccionando */
+let picked=null;
+async function downloadPicked(logs,msg,btn){
+ btn.disabled=true;const used=new Set();
+ for(const [i,l] of logs.entries()){
+  let name=fileName(l);for(let n=2;used.has(name);n++)name=fileName(l)+'-'+n;used.add(name);
+  saveMd(attemptReport(l),name);msg.textContent='Descargando '+(i+1)+' de '+logs.length+'…';
+  await new Promise(r=>setTimeout(r,300));
+ }
+ msg.textContent=(logs.length===1?'Se descargó 1 archivo.':'Se descargaron '+logs.length+' archivos.')+' Si faltan, permite las descargas múltiples en tu navegador.';btn.disabled=false;
+}
 function history_(){
  view='history';
- const list=el('div');
- H.log.slice().reverse().forEach(l=>{
-  const b=el('button',null,'attempt',()=>{detail(l);scrollTo(0,0)});
-  b.append(el('strong',l.name),el('span',l.n+' de '+l.x+' correctas'),el('small',when(l)+(l.done?'':' · sin terminar')));
-  list.append(b);
+ const list=el('div'),tools=el('div',null,'row'),msg=el('p'),logs=H.log.slice().reverse();
+ const chosen=()=>logs.filter(l=>picked.has(l.uid));
+ const down=el('button',null,null,()=>downloadPicked(chosen(),msg,down));
+ const update=()=>{const n=chosen().length;down.textContent='Descargar seleccionados ('+n+')';down.disabled=!n};
+ logs.forEach(l=>{
+  const b=el(picked?'label':'button',null,'attempt',picked?null:()=>{detail(l);scrollTo(0,0)});
+  if(picked){
+   const c=el('input');c.type='checkbox';c.checked=picked.has(l.uid);
+   c.onchange=()=>{c.checked?picked.add(l.uid):picked.delete(l.uid);update()};b.append(c);
+  }
+  const info=el('span',null,'info');
+  info.append(el('strong',l.name),el('span',l.n+' de '+l.x+' correctas','score'),el('small',when(l)+(l.done?'':' · sin terminar')));
+  b.append(info);list.append(b);
  });
+ if(picked){
+  const all=v=>{picked=new Set(v?logs.map(l=>l.uid):[]);history_()};
+  tools.append(el('button','Todos',null,()=>all(true)),el('button','Ninguno',null,()=>all(false)),down,el('button','Cancelar',null,()=>{picked=null;history_()}));
+  update();
+ }else if(logs.length)tools.append(el('button','Seleccionar para descargar',null,()=>{picked=new Set();history_()}));
  const st=el('p',sync);st.id='sync';
- $.replaceChildren(el('button','← Inicio',null,()=>{home();scrollTo(0,0)}),el('h1','Historial de exámenes'),st,H.log.length?list:el('p','Todavía no hay exámenes guardados.'));
+ $.replaceChildren(el('button','← Inicio',null,()=>{picked=null;home();scrollTo(0,0)}),el('h1','Historial de exámenes'),st,tools,msg,logs.length?list:el('p','Todavía no hay exámenes guardados.'));
 }
 function detail(l){
  view='detail';

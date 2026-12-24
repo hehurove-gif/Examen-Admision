@@ -9,7 +9,7 @@ button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
 .row{display:flex;gap:8px;flex-wrap:wrap}td,th{padding:4px 12px;text-align:left;border-bottom:1px solid var(--line)}
 input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:0;flex:1}
 footer{max-width:720px;margin:24px auto;padding:16px;text-align:center}a{color:var(--ac)}
-table{width:100%}.err{color:var(--ac);font-weight:600}
+table{width:100%}td:not(:first-child){white-space:nowrap;width:1%}td:first-child{overflow-wrap:anywhere}@media (max-width:420px){td,th{padding:4px 6px}}.err{color:var(--ac);font-weight:600}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
 .subject{border:2px solid var(--c);border-radius:10px;overflow:hidden;background:var(--card)}
@@ -43,4 +43,7 @@ progress{width:100%;accent-color:var(--ac)}button:disabled{opacity:.5;cursor:def
 .choice.good{border:2px solid var(--good);background:color-mix(in srgb,var(--good) 18%,transparent)}
 .choice.bad{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
 .map .good{background:var(--good);color:var(--bg)}.map .bad{background:var(--bad);color:var(--bg)}
-.attempt{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;width:100%;text-align:left;margin:8px 0}.attempt small{width:100%}
+.attempt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0}
+label.attempt{border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--card);cursor:pointer}
+.attempt input{flex:none;width:20px;height:20px;padding:0;accent-color:var(--ac)}
+.info{display:flex;flex:1;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;min-width:0}.info small{width:100%}.score{white-space:nowrap}
