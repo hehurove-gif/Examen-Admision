@@ -1,7 +1,7 @@
 /* Preguntas avanzadas. Línea: clave|pregunta|CORRECTA|distractor|distractor|distractor|explicación */
 addBank('Matemáticas', String.raw`
 1.1.1|En la sucesión 2, 5, 11, 23, 47, … ¿cuál es el séptimo término?|191|95|189|143|Cada término es el doble del anterior más 1: 95 y luego 191.
-1.1.2|¿Qué elemento continúa la secuencia B3, E6, I11, N18, …?|S29|T29|S27|R27|Las letras avanzan 3, 4, 5 y 6 lugares sin contar la Ñ: después de N viene S. Los números suben 3, 5, 7 y 11 (primos): 18 + 11 = 29.
+1.1.2|Con el alfabeto de 26 letras (sin Ñ), ¿qué elemento continúa la secuencia B3, E6, I11, N18, …?|T27|S27|T29|S29|Las letras avanzan 3, 4, 5 y 6 lugares: después de N sigue T. Los números suben 3, 5, 7 y 9: 18 + 9 = 27.
 1.1.3|¿Cuál es el término general de la sucesión 3, 8, 15, 24, 35, …?|n² + 2n|2n² + 1|n² + n + 1|5n − 2|Para n = 1, 2, 3: 3, 8, 15. Es (n + 1)² − 1 = n² + 2n.
 1.5.1|Un depósito se llena con una llave en 6 h y se vacía por un desagüe en 9 h. Si ambos se abren con el depósito vacío, ¿en cuánto tiempo se llena?|18 h|15 h|3.6 h|7.5 h|Avance por hora: 1/6 − 1/9 = 1/18.
 2.1.3|8 obreros terminan una obra en 15 días trabajando 6 h diarias. ¿Cuántos días tardan 10 obreros trabajando 8 h diarias?|9|16|12|25|Horas-obrero: 8·15·6 = 720. Entre 10·8 = 80 quedan 9 días.
@@ -86,7 +86,7 @@ addBank('Competencia escrita', String.raw`
 2.1.1.2|¿Qué oración tiene la concordancia correcta?|Hubo muchas quejas sobre el servicio.|Hubieron muchas quejas sobre el servicio.|Habían muchas quejas sobre el servicio.|Se venden boleto en la entrada.|Haber impersonal se conjuga solo en singular.
 2.1.2.1|Ordena para formar un párrafo coherente: 1) Por ello, varias ciudades buscan reducirlo. 2) El ruido constante afecta el sueño y la concentración. 3) Una medida común es limitar el horario de las obras. 4) Sin embargo, su efecto depende de que se vigile el cumplimiento.|2, 1, 3, 4|1, 2, 3, 4|2, 3, 4, 1|3, 4, 2, 1|Problema, consecuencia, medida y objeción.
 2.3.1.2|¿Qué opción tiene todas las tildes correctas?|Él me preguntó si aún quería más té.|El me preguntó si aún quería más té.|Él me preguntó si aun quería mas té.|Él me pregunto si aún queria más te.|Él (pronombre), aún (todavía), más (cantidad) y té (bebida) llevan tilde.
-2.3.2|¿Cuál oración está puntuada correctamente?|Los alumnos, que estudiaron, aprobaron; los demás repetirán.|Los alumnos que estudiaron, aprobaron, los demás repetirán.|Los alumnos; que estudiaron aprobaron, los demás repetirán.|Los alumnos que, estudiaron aprobaron los demás, repetirán.|La explicativa va entre comas y el punto y coma separa las dos ideas.
+2.3.2|Solo aprobaron quienes estudiaron. ¿Qué oración lo expresa con la puntuación correcta?|Los alumnos que estudiaron aprobaron; los demás repetirán.|Los alumnos, que estudiaron, aprobaron; los demás repetirán.|Los alumnos; que estudiaron aprobaron, los demás repetirán.|Los alumnos que, estudiaron aprobaron los demás, repetirán.|Sin comas, «que estudiaron» limita a quiénes; el punto y coma separa las dos ideas.
 2.4.3.1|¿En qué oración el gerundio se usa incorrectamente?|Se cayó de la escalera, rompiéndose el brazo dos días después.|Entró cantando a la casa.|Estudiando diario, mejorarás.|Vimos a los niños jugando en el patio.|El gerundio no debe expresar una acción posterior.
 2.4.3.2|Completa: «No sé ___ se fue ni el motivo ___ no avisó.»|por qué – por el que|porque – por que|porqué – porque|por que – por qué|Interrogativa indirecta y después preposición más relativo.
 2.4.1|¿Qué oración presenta una anfibología (ambigüedad)?|Pedro le dijo a Luis que su hermana había llegado.|Subió para arriba sin avisar.|Hubieron varios problemas.|Me se olvidó la tarea.|No se sabe de quién es la hermana.
@@ -104,5 +104,5 @@ T.T14 = 'Dear applicants: our summer internship runs from June 3 to August 9. In
 addBank('Inglés', String.raw`
 1.5.1|@T14 Which applicant would be rejected?|One who has no letter from a teacher|One who has no previous experience|One who can go to the office four days a week|One who applies on April 10|Applications without the letter are not considered.
 1.7.2|@T14 What can be inferred about the internship?|Part of the work may be done away from the office|It is unpaid|It lasts the whole year|It is only for experienced students|Only three office days are required.
-1.3.1|@T14 What must an applicant do first to be considered?|Get a teacher's letter and send it before April 15|Work 30 hours in April|Visit the office on June 3|Pay a monthly fee|Both the letter and the deadline are required.
+1.3.1|@T14 What must an applicant do to be considered?|Get a teacher's letter and send it before April 15|Work 30 hours in April|Visit the office on June 3|Pay a monthly fee|Both the letter and the deadline are required.
 `);
