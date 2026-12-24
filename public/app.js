@@ -57,7 +57,7 @@ async function load(){
   const pending=(read(key('pendientes'))||[]).filter(p=>!attempts.some(a=>a.uid===p.uid));
   H.log=[...attempts,...pending];rebuild();
   if(!pending.length)status('Registro guardado.');
-  if(view==='home')home();
+  if(view==='home')home();else if(view==='history')history_();
  }catch(e){status('No se pudo leer el historial: '+e.message)}
 }
 async function login(){
@@ -85,7 +85,7 @@ function enter(u){
 }
 function record(finished){
  if(!S||S.rec)return;const r=[];
- S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null,c:q.c})});
+ S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null,c:q.c,o:q.o,e:BYID.has(qid(q))?undefined:q.e||undefined})});
  S.rec=true;save();
  if(!r.length)return;
  const at=new Date().toISOString();
@@ -228,7 +228,7 @@ function home(){
  const who=el('div',null,'row');who.append(el('strong',U.name),el('button','Cambiar de nombre',null,()=>{write('simipn:usuario',null);login()}));
  const row=el('div',null,'row');
  if(S&&!S.done)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
- row.append(el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)));
+ row.append(el('button','Historial de exámenes ('+H.log.length+')',null,()=>{history_();scrollTo(0,0)}),el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)));
  const b=builder(),cards=el('div',null,'cards');
  SUBJECTS.forEach(m=>cards.append(card(m,b.update)));
  const st=el('p',sync);st.id='sync';
@@ -240,7 +240,6 @@ function home(){
  $.append(exporter('Analizar todo mi historial con una IA',historyReport,'historial'));
  if(w.length)$.append(table([['Tema','Aciertos','%'],...w.map(x=>[x.k,x.ok+' / '+x.v,Math.round(100*x.p)+' %'])]));
  else $.append(el('p','Ningún tema por debajo de 80 % en lo que has respondido.'));
- $.append(el('h2','Todos los intentos ('+H.log.length+')'),table(H.log.slice().reverse().map(l=>[new Date(l.at).toLocaleDateString('es-MX'),l.name,l.n+' / '+l.x])));
 }
 /* Exportación en Markdown: la lee cualquier IA. No incluye el nombre del usuario. */
 const PROMPT='Soy aspirante al IPN (área de Ingeniería y Ciencias Físico Matemáticas; mi meta es ESCOM). Estos son resultados de un simulador de práctica con preguntas no oficiales, que pueden tener errores. Analízalos: 1) resuelve cada pregunta fallada y avísame si la respuesta marcada como correcta está mal; 2) explica mi error probable; 3) agrupa mis puntos débiles y dime en qué orden estudiarlos; 4) hazme 5 preguntas nuevas, más difíciles, sobre lo más débil, sin darme las respuestas hasta que conteste.';
@@ -276,8 +275,50 @@ function exporter(title,make,file){
  row.append(el('button','Copiar reporte',null,async()=>{try{await navigator.clipboard.writeText(make());msg.textContent='Copiado. Pégalo en tu IA.'}catch(e){msg.textContent='No se pudo copiar: usa «Descargar».'}}),el('button','Descargar .md',null,download));
  box.append(el('strong',title),msg,row);return box;
 }
+/* Revisión: verde si fue correcta, rojo si fue incorrecta o quedó sin responder */
+function review(items){
+ const map=el('div',null,'map'),list=el('div');
+ items.forEach((x,i)=>{
+  const ok=x.ok,state=ok?'Correcta':x.resp==null?'Sin responder':'Incorrecta',cls=ok?'good':'bad';
+  const d=el('div',null,'card review '+cls);
+  d.append(el('p',(i+1)+'. '+x.m+' · '+label(x.m,x.g),'meta'),el('p',(ok?'✓ ':'✗ ')+state,'verdict'));
+  if(x.p)d.append(el('p',x.p,'card'));
+  d.append(el('p',x.t));
+  if(x.o)x.o.forEach((o,k)=>{
+   const right=o===x.c,mine=o===x.resp,note=right&&mine?' — tu respuesta, correcta':right?' — correcta':mine?' — tu respuesta':'';
+   d.append(el('p','ABCD'[k]+') '+o+note,'choice'+(right?' good':mine?' bad':'')));
+  });
+  else d.append(el('p','Tu respuesta: '+(x.resp??'sin responder'),'choice '+cls),el('p','Correcta: '+(x.c??'no registrada'),'choice good'));
+  if(x.e)d.append(el('p','Por qué: '+x.e));
+  const n=el('button',i+1,cls,()=>d.scrollIntoView({behavior:'smooth'}));
+  n.setAttribute('aria-label','Pregunta '+(i+1)+': '+state);
+  map.append(n);list.append(d);
+ });
+ return [el('p','Verde: correcta. Rojo: incorrecta o sin responder. Toca un número para ir a la pregunta.'),map,list];
+}
+/* Reconstruye un intento guardado; el texto base y los datos que falten salen del banco */
+function restore(a){
+ const same=Q.filter(q=>qid(q).slice(0,300)===a.k),q=same.find(q=>q.c===a.c)||same[0];
+ return {m:a.m,g:a.g,ok:a.ok,resp:a.resp,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,e:a.e??q?.e,c:a.c??q?.c,o:a.o??(q&&[...q.o].sort())};
+}
+const when=l=>new Date(l.at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+function history_(){
+ view='history';
+ const list=el('div');
+ H.log.slice().reverse().forEach(l=>{
+  const b=el('button',null,'attempt',()=>{detail(l);scrollTo(0,0)});
+  b.append(el('strong',l.name),el('span',l.n+' de '+l.x+' correctas'),el('small',when(l)+(l.done?'':' · sin terminar')));
+  list.append(b);
+ });
+ const st=el('p',sync);st.id='sync';
+ $.replaceChildren(el('button','← Inicio',null,()=>{home();scrollTo(0,0)}),el('h1','Historial de exámenes'),st,H.log.length?list:el('p','Todavía no hay exámenes guardados.'));
+}
+function detail(l){
+ view='detail';
+ $.replaceChildren(el('button','← Historial',null,()=>{history_();scrollTo(0,0)}),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),...review(l.r.map(restore)));
+}
 function draw(){
- if(view==='home')return;
+ if(view)return;
  if(S.done)return result();
  const i=S.i,q=S.qs[i],N=S.qs.length,h=el('header'),c=el('div',null,'card question');
  c.style.setProperty('--c',COLORS[q.m]);
@@ -299,8 +340,7 @@ function draw(){
 function result(){
  record(true);
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p',LEVEL.map((n,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);return a.length?n+': '+a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length:''}).filter(Boolean).join(' · ')),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Errores y sin responder'));
- S.qs.forEach((q,i)=>{if(S.a[i]===q.c)return;const d=el('div',null,'card question');d.style.setProperty('--c',COLORS[q.m]);d.append(el('p',(i+1)+'. '+q.m+' · '+label(q.m,q.g),'tag'));if(q.p)d.append(el('p',q.p));d.append(el('p',q.t),el('p','Tu respuesta: '+(S.a[i]??'sin responder')),el('p','Correcta: '+q.c));if(q.e)d.append(el('p','Por qué: '+q.e));$.append(d)});
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p',LEVEL.map((n,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);return a.length?n+': '+a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length:''}).filter(Boolean).join(' · ')),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0}))));
 }
 setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
 const last=read('simipn:usuario');
