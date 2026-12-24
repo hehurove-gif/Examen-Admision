@@ -1,0 +1,72 @@
+/* Preguntas avanzadas. Línea: clave|pregunta|CORRECTA|distractor|distractor|distractor|explicación */
+addBank('Matemáticas', String.raw`
+1.1.1|En la sucesión 2, 5, 11, 23, 47, … ¿cuál es el séptimo término?|191|95|189|143|Cada término es el doble del anterior más 1: 95 y luego 191.
+1.1.2|¿Qué elemento continúa la secuencia B3, E6, I11, N18, …?|S29|T29|S27|R27|Las letras avanzan 3, 4, 5 y 6 lugares sin contar la Ñ: después de N viene S. Los números suben 3, 5, 7 y 11 (primos): 18 + 11 = 29.
+1.1.3|¿Cuál es el término general de la sucesión 3, 8, 15, 24, 35, …?|n² + 2n|2n² + 1|n² + n + 1|5n − 2|Para n = 1, 2, 3: 3, 8, 15. Es (n + 1)² − 1 = n² + 2n.
+1.5.1|Un depósito se llena con una llave en 6 h y se vacía por un desagüe en 9 h. Si ambos se abren con el depósito vacío, ¿en cuánto tiempo se llena?|18 h|15 h|3.6 h|7.5 h|Avance por hora: 1/6 − 1/9 = 1/18.
+2.1.3|8 obreros terminan una obra en 15 días trabajando 6 h diarias. ¿Cuántos días tardan 10 obreros trabajando 8 h diarias?|9|16|12|25|Horas-obrero: 8·15·6 = 720. Entre 10·8 = 80 quedan 9 días.
+2.2.2|Simplifica (x² − 9)/(x² − x − 6).|(x + 3)/(x + 2)|(x − 3)/(x + 2)|(x + 3)/(x − 2)|3/(x + 2)|(x−3)(x+3) / ((x−3)(x+2)).
+2.2.3|Simplifica (√12 + √27) / √75.|1|√39/√75|5√3|13/25|2√3 + 3√3 = 5√3, y √75 = 5√3.
+2.2.4|Si a + b = 7 y ab = 10, ¿cuánto vale a³ + b³?|133|343|273|113|(a+b)³ − 3ab(a+b) = 343 − 210.
+2.3.4|En una granja hay gallinas y conejos: 35 cabezas y 94 patas. ¿Cuántos conejos hay?|12|23|17|24|g + c = 35 y 2g + 4c = 94, así 2c = 24.
+2.4.2|¿Para qué valor de k la ecuación x² − 6x + k = 0 tiene una sola solución real doble?|9|6|36|−9|El discriminante 36 − 4k debe ser 0.
+3.2.2|Una escalera de 10 m se apoya en un muro y su base queda a 6 m de este. Si la base se aleja 2 m más, ¿cuánto baja la parte superior?|2 m|1 m|4 m|6 m|La altura pasa de 8 m a 6 m (triángulos 6-8-10 y 8-6-10).
+3.2.4|Un arco de 60° en una circunferencia de radio 9 cm mide:|3π cm|9π cm|6π cm|27π/2 cm|(60/360)·2π·9 = 3π.
+3.3.2|Si sen θ = 3/5 y θ está en el segundo cuadrante, ¿cuánto vale sen 2θ?|−24/25|24/25|6/5|−7/25|cos θ = −4/5 y sen 2θ = 2·(3/5)(−4/5).
+4.1.2|La recta perpendicular a 3x + 4y = 12 que pasa por (3, 1) es:|4x − 3y = 9|3x + 4y = 13|4x + 3y = 15|3x − 4y = 5|La pendiente perpendicular es 4/3: y − 1 = (4/3)(x − 3).
+4.2.1|El centro y radio de x² + y² − 4x + 6y − 12 = 0 son:|(2, −3) y 5|(−2, 3) y 5|(2, −3) y 25|(4, −6) y √12|Completando cuadrados: (x−2)² + (y+3)² = 25.
+4.2.2|La parábola x² = −12y tiene foco en:|(0, −3)|(0, 3)|(−3, 0)|(0, −12)|x² = 4py con p = −3.
+4.2.3|¿Cuál es la distancia entre los focos de x²/25 + y²/9 = 1?|8|4|10|16|c² = 25 − 9 = 16, c = 4 y la distancia es 2c.
+5.1.4|¿Cuánto vale el límite cuando x → 4 de (√x − 2)/(x − 4)?|1/4|0|1/2|no existe|x − 4 = (√x − 2)(√x + 2), queda 1/(√x + 2).
+5.2.4|La derivada de f(x) = (3x² − 1)⁴ es:|24x(3x² − 1)³|4(3x² − 1)³|12x(3x² − 1)³|24x(6x)³|Regla de la cadena: 4(3x² − 1)³ · 6x.
+5.2.5|Con 40 m de cerca se encierra un terreno rectangular junto a un muro (ese lado no lleva cerca). ¿Cuál es el área máxima?|200 m²|100 m²|400 m²|160 m²|A = x(40 − 2x); el máximo está en x = 10: 10·20.
+6.2.1|∫ 2x·e^(x²) dx es igual a:|e^(x²) + C|2e^(x²) + C|x²·e^(x²) + C|e^(2x) + C|Con u = x², du = 2x dx.
+6.2.2|∫ x·eˣ dx es igual a:|eˣ(x − 1) + C|eˣ(x + 1) + C|x²eˣ/2 + C|x·eˣ + C|Por partes: x·eˣ − ∫eˣ dx.
+6.3.2|El área encerrada entre y = x² y y = 2x es:|4/3|8/3|4|2/3|∫₀² (2x − x²) dx = 4 − 8/3.
+7.1.2|¿De cuántas formas se puede elegir un comité de 3 entre 5 mujeres y 4 hombres si debe haber al menos 2 mujeres?|50|40|84|60|C(5,2)·C(4,1) + C(5,3) = 40 + 10.
+7.1.4|Al lanzar dos dados, ¿cuál es la probabilidad de que la suma sea mayor que 9?|1/6|1/4|5/36|1/12|Casos: suma 10 (3), 11 (2), 12 (1): 6/36.
+7.1.6|De una urna con 5 bolas rojas y 3 azules se sacan dos sin reemplazo. ¿Probabilidad de que ambas sean rojas?|5/14|25/64|5/8|2/7|(5/8)(4/7) = 20/56.
+7.1.8|La máquina A produce 60 % de las piezas con 2 % de defectos y la B 40 % con 5 %. Si una pieza es defectuosa, ¿probabilidad de que venga de B?|5/8|2/5|1/2|5/7|0.4·0.05 = 0.020 y 0.6·0.02 = 0.012; 0.020/0.032.
+7.2.4|El promedio de cinco calificaciones es 8. Al quitar una, el promedio de las otras cuatro es 8.5. ¿Cuál se quitó?|6|7|5.5|8|40 − 34 = 6.
+7.2.6|¿Cuál es la desviación estándar poblacional de 2, 4, 4, 4, 5, 5, 7, 9?|2|4|2.5|√8|La media es 5 y la varianza 32/8 = 4.
+`);
+addBank('Física', String.raw`
+1.2.2|Dos fuerzas de 8 N y 5 N forman un ángulo de 60°. ¿Cuál es la magnitud de la resultante?|√129 N|13 N|√89 N|√49 N|R² = 8² + 5² + 2·8·5·cos 60° = 129.
+1.4.2|Se lanza un proyectil a 40 m/s con un ángulo de 30° (g = 10 m/s²). ¿Cuál es su alcance en terreno plano?|80√3 m|80 m|160 m|40√3 m|R = v² sen 2θ / g = 1600·(√3/2)/10.
+1.5.6|Un bloque baja por un plano inclinado de 37° con μ = 0.25 (g = 10, sen 37° = 0.6, cos 37° = 0.8). ¿Su aceleración?|4 m/s²|6 m/s²|8 m/s²|3.5 m/s²|a = g(sen θ − μ cos θ) = 10(0.6 − 0.2).
+1.5.8|Un cuerpo de 3 kg a 4 m/s choca y se queda unido a otro de 1 kg en reposo. ¿Cuánta energía cinética se pierde?|6 J|0 J|18 J|24 J|v = 12/4 = 3 m/s. Antes 24 J, después 18 J.
+1.5.15|Un resorte (k = 200 N/m) comprimido 0.2 m lanza una masa de 0.5 kg sobre una superficie sin fricción. ¿Con qué rapidez sale?|4 m/s|16 m/s|8 m/s|2 m/s|½kx² = 4 J = ½mv², v² = 16.
+1.6.12|Un bloque flota con 3/4 de su volumen sumergido en agua. ¿Cuál es su densidad?|750 kg/m³|250 kg/m³|1333 kg/m³|1000 kg/m³|La fracción sumergida es la razón de densidades.
+1.6.19|Por una tubería el agua va a 1 m/s. Si el diámetro se reduce a la mitad, la rapidez es:|4 m/s|2 m/s|0.5 m/s|8 m/s|El área se reduce a la cuarta parte y A·v se conserva.
+1.7.4|Se mezclan 50 g de hielo a 0 °C con 200 g de agua a 40 °C (L = 80 cal/g). ¿Temperatura final?|16 °C|32 °C|20 °C|0 °C|200(40 − T) = 4000 + 50T, T = 16.
+1.8.3|Dos cargas de 2 µC y 3 µC están a 30 cm (k = 9×10⁹). ¿Qué fuerza ejercen entre sí?|0.6 N|0.18 N|6 N|0.06 N|F = 9×10⁹·6×10⁻¹² / 0.09.
+1.9.6|Dos resistores de 6 Ω y 3 Ω en paralelo se conectan en serie con uno de 4 Ω a una fuente de 12 V. ¿Qué corriente pasa por el de 3 Ω?|4/3 A|2 A|2/3 A|4 A|Total 6 Ω, I = 2 A. El paralelo tiene 4 V, así que 4/3 A.
+1.9.8|Un foco de 60 W y 120 V se conecta a 60 V. Si su resistencia no cambia, ¿qué potencia consume?|15 W|30 W|60 W|120 W|P = V²/R: la mitad de voltaje da la cuarta parte.
+1.11.19|Un protón entra perpendicularmente a un campo magnético uniforme. Su trayectoria es:|circular con rapidez constante|parabólica con rapidez creciente|rectilínea acelerada|circular con rapidez creciente|La fuerza es siempre perpendicular a la velocidad y no hace trabajo.
+1.11.26|Un transformador ideal reduce de 240 V a 12 V. Si el secundario entrega 4 A, ¿cuánta corriente toma el primario?|0.2 A|80 A|4 A|0.5 A|La potencia se conserva: 48 W / 240 V.
+1.12.10|Una onda tiene frecuencia de 50 Hz y la distancia entre dos crestas consecutivas es de 40 cm. ¿Cuánto tarda en recorrer 100 m?|5 s|2 s|50 s|0.8 s|v = 0.4·50 = 20 m/s.
+1.12.16|Un objeto está a 6 cm de un espejo cóncavo de f = 10 cm. La imagen es:|virtual, derecha y a 15 cm|real, invertida y a 15 cm|virtual, invertida y a 3.75 cm|real, derecha y a 16 cm|1/q = 1/10 − 1/6 = −1/15.
+`);
+addBank('Química', String.raw`
+2.1.5|Al balancear KMnO₄ + HCl → KCl + MnCl₂ + Cl₂ + H₂O, el coeficiente del HCl es:|16|8|10|5|2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O.
+2.2.3|Un compuesto de fórmula empírica CH₂ tiene masa molar de 56 g/mol. ¿Su fórmula molecular?|C₄H₈|C₂H₄|C₅H₁₀|C₄H₁₀|56/14 = 4.
+2.2.5|Al calentar 50 g de CaCO₃ (M = 100) se obtienen 16.8 g de CaO (M = 56). ¿Rendimiento?|60 %|33.6 %|84 %|56 %|Teórico: 0.5 mol · 56 = 28 g; 16.8/28.
+1.5.1|Relaciona cada compuesto con el número de oxidación del nitrógeno: 1) NH₃, 2) N₂O, 3) NO₂, 4) HNO₃; a) +5, b) −3, c) +4, d) +1.|1b, 2d, 3c, 4a|1b, 2c, 3d, 4a|1a, 2d, 3c, 4b|1d, 2b, 3a, 4c|H es +1 y O es −2; la suma es cero.
+3.2.1|Un gas ocupa 6 L a 2 atm y 300 K. ¿Qué volumen ocupará a 3 atm y 450 K?|6 L|4 L|9 L|13.5 L|V₂ = P₁V₁T₂/(T₁P₂) = 2·6·450/(300·3).
+3.3.3|¿Cuántos gramos de NaOH (M = 40) se necesitan para 250 mL de disolución 0.4 M?|4 g|16 g|1 g|10 g|0.25 L · 0.4 mol/L = 0.1 mol.
+3.4.5|¿Qué masa de cobre (M = 63.5, Cu²⁺) deposita una carga de 2 faradays?|63.5 g|127 g|31.75 g|2 g|Cada mol de Cu²⁺ requiere 2 mol de electrones.
+4.1.7|C + O₂ → CO₂ tiene ΔH = −394 kJ y CO + ½O₂ → CO₂ tiene ΔH = −283 kJ. ¿ΔH de C + ½O₂ → CO?|−111 kJ|−677 kJ|+111 kJ|−172 kJ|Se invierte la segunda: −394 + 283.
+4.2.8|En H₂ + I₂ ⇌ 2HI, en equilibrio [H₂] = [I₂] = 0.2 M y [HI] = 1.4 M. ¿Kc?|49|7|35|0.02|(1.4)² / (0.2·0.2) = 1.96/0.04.
+4.2.9|Para N₂ + 3H₂ ⇌ 2NH₃ (exotérmica), ¿qué cambio aumenta el rendimiento de NH₃?|subir la presión y bajar la temperatura|bajar la presión y subir la temperatura|agregar un catalizador|retirar H₂|Hay menos moles de gas en productos y se libera calor.
+4.3.6|¿Cuál es el pH de una disolución 0.005 M de Ba(OH)₂ (disociación completa)?|12|2|11.7|2.3|[OH⁻] = 0.01 M, pOH = 2.
+2.3.7|¿Cuántos isómeros estructurales tiene el pentano, C₅H₁₂?|3|2|4|5|n-pentano, metilbutano y dimetilpropano.
+2.4.11|Al reaccionar ácido etanoico con etanol en medio ácido se forma:|etanoato de etilo|éter dietílico|etanoato de metilo|butanoato de etilo|Esterificación de Fischer: se forma también agua.
+`);
+addBank('Biología', String.raw`
+1.5.5|Dos padres heterocigotos (Aa × Aa) tienen un hijo. ¿Probabilidad de que sea portador sin mostrar el rasgo recesivo?|1/2|1/4|3/4|2/3|Genotipos: AA 1/4, Aa 1/2, aa 1/4.
+1.5.5|Una mujer portadora de daltonismo (ligado al X) tiene hijos con un hombre de visión normal. ¿Qué se espera?|la mitad de los varones daltónicos|todas las niñas daltónicas|la mitad de las niñas daltónicas|todos los varones daltónicos|Los varones reciben su único X de la madre.
+1.4.5|Una célula con 2n = 8 termina la meiosis. Cada célula hija tiene:|4 cromosomas|8 cromosomas|2 cromosomas|16 cromosomas|La meiosis reduce a la mitad el número.
+1.3.2|Relaciona: 1) glucólisis, 2) ciclo de Krebs, 3) cadena respiratoria; a) crestas mitocondriales, b) citoplasma, c) matriz mitocondrial.|1b, 2c, 3a|1c, 2b, 3a|1b, 2a, 3c|1a, 2c, 3b|La glucólisis es citoplásmica; Krebs ocurre en la matriz.
+1.2.5|Una célula que secreta muchas proteínas tendrá muy desarrollados:|el retículo rugoso y el aparato de Golgi|los lisosomas y la vacuola central|el retículo liso y los centriolos|los cloroplastos y la pared|Síntesis en ribosomas del RER y empaquetado en Golgi.
+1.7.5|Si los productores fijan 10 000 kcal, ¿cuánta energía llega aproximadamente a los consumidores secundarios?|100 kcal|1000 kcal|10 kcal|2000 kcal|Pasa cerca del 10 % en cada nivel.
+`);
