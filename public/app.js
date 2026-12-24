@@ -1,6 +1,6 @@
 const $=document.getElementById('app');
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const Q=[];for(const [m,l] of Object.entries(B))l.forEach((r,k)=>{let [t,...o]=r,p='';if(/^T\d+\|/.test(t)){const i=t.indexOf('|');p=T[t.slice(0,i)];t=t.slice(i+1)}Q.push({m,g:G[m][k],t,p,c:o[0],o,e:X[m]?.[k]||''})});
+const Q=[];for(const [m,l] of Object.entries(B))l.forEach((r,k)=>{let [t,...o]=r,p='';if(/^T\d+\|/.test(t)){const i=t.indexOf('|');p=T[t.slice(0,i)];t=t.slice(i+1)}Q.push({m,g:G[m][k],t,p,c:o[0],o,e:X[m]?.[k]||'',lv:X[m]?.[k]?2:MEDIA.has(hid(m+'|'+r[0]))?1:0})});
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* Temas: los del temario oficial (temario.js); cada uno usa el banco fijo y, si hay, un generador */
@@ -17,7 +17,11 @@ for(const [m,areas] of Object.entries(TEMARIO)){
 const code=(m,g)=>ALIAS[m]?.[g]||g;
 const label=(m,g)=>NAMES[m]?.[code(m,g)]||g;
 const bankOf=(m,g)=>Q.filter(q=>q.m===m&&q.g===g);
-const has=(m,g)=>!!GEN[m]?.[g]||bankOf(m,g).length>0;
+const endless=(m,g)=>!!(GEN[m]?.[g]||HG[m]?.[g]);
+const has=(m,g)=>endless(m,g)||bankOf(m,g).length>0;
+/* Mezcla de cada examen: 30 % fáciles, 50 % medias, 20 % difíciles */
+const SHARE=[.3,.5,.2],LEVEL=['fácil','media','difícil'];
+const EASY_GEN={'Matemáticas':['2.1.3','2.3.3','7.2.4'],'Física':['1.1.1'],'Química':[]};
 const MAXQ=200;
 const qid=q=>q.m+'|'+q.t;
 const el=(tag,text,cls,fn)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;return e};
@@ -89,41 +93,65 @@ function record(finished){
  H.log.push(l);rebuild();write(key('pendientes'),[...(read(key('pendientes'))||[]),l]);push();
 }
 /* Primero lo fallado, luego lo no visto, luego lo demás */
-const rank=q=>{const s=H.q[qid(q)];return (!s?1:s.last?2+s.v:0)-(q.e?.5:0)};
+const rank=q=>{const s=H.q[qid(q)];return !s?1:s.last?2+s.v:0};
 const byNeed=list=>mix([...list]).sort((a,b)=>rank(a)-rank(b));
-const shuffled=q=>({m:q.m,g:q.g,t:q.t,p:q.p,c:q.c,e:q.e,o:mix([...q.o])});
-function generate(m,g,used){
- const f=GEN[m]?.[g];if(!f)return null;
- for(let k=0;k<40;k++){const x=f(),q={m,g,t:x.t,p:'',c:x.o[0],o:x.o};if(!used.has(q.t)){used.add(q.t);return q}}
+const shuffled=q=>({m:q.m,g:q.g,t:q.t,p:q.p,c:q.c,e:q.e,lv:q.lv,o:mix([...q.o])});
+/* Fuente de un materia o subtema: banco por nivel (primero lo que falta repasar) y generadores por nivel */
+function source(m,g){
+ const banks=[[],[],[]],gens=[[],[],[]];
+ byNeed(Q.filter(q=>q.m===m&&(!g||q.g===g))).forEach(q=>banks[q.lv].push(q));
+ for(const [k,f] of Object.entries(GEN[m]||{}))if(!g||k===g)gens[EASY_GEN[m]?.includes(k)?0:1].push([k,f]);
+ for(const [k,f] of Object.entries(HG[m]||{}))if(!g||k===g)gens[2].push([k,f]);
+ return {m,banks,gens};
+}
+function generate(m,list,lv,used){
+ for(let i=0;list.length&&i<60;i++){const [g,f]=list[Math.random()*list.length|0],x=f();if(!used.has(x.t))return {m,g,lv,t:x.t,p:'',c:x.o[0],e:x.e||'',o:x.o}}
  return null;
 }
-/* Reparte total/temas en partes iguales; si un tema se agota, su parte pasa a los demás */
+/* Niveles ordenados del más rezagado al más cubierto */
+const wanted=got=>{const n=got[0]+got[1]+got[2]+1;return [0,1,2].sort((a,b)=>(SHARE[b]*n-got[b])-(SHARE[a]*n-got[a]))};
+/* Siguiente pregunta: el nivel más rezagado respecto a la mezcla; si ya acertaste las del banco, una variante generada */
+function next(src,got,used){
+ const free=l=>src.banks[l].filter(q=>!used.has(q.t));
+ for(const l of wanted(got)){
+  const bank=free(l)[0];
+  const q=(bank&&rank(bank)<2?bank:generate(src.m,src.gens[l],l,used))||bank;
+  if(q){src.banks[l]=src.banks[l].filter(x=>x!==q);used.add(q.t);got[l]++;return shuffled(q)}
+ }
+ return null;
+}
+/* Una pregunta por subtema en cada vuelta; dentro de la vuelta va primero el que tenga el nivel que falta */
 function build(keys,total){
- const used=new Set(),out=[];
- let topics=mix(keys.map(k=>{const [m,g]=k.split('|');return {m,g,bank:byNeed(bankOf(m,g))}}));
- while(out.length<total&&topics.length)for(const t of [...topics]){
-  if(out.length>=total)break;
-  let q=t.bank.shift();
-  if(q)used.add(q.t);else q=generate(t.m,t.g,used);
-  if(q)out.push(shuffled(q));else topics=topics.filter(x=>x!==t);
+ const used=new Set(),got=[0,0,0],out=[];
+ let topics=mix(keys.map(k=>source(...k.split('|')))),round=[];
+ while(out.length<total&&topics.length){
+  if(!round.length)round=[...topics];
+  const want=wanted(got)[0];
+  const i=Math.max(0,round.findIndex(t=>t.gens[want].length||t.banks[want].some(q=>!used.has(q.t)))),t=round.splice(i,1)[0];
+  const q=next(t,got,used);
+  if(q)out.push(q);else topics=topics.filter(x=>x!==t);
  }
  return mix(out);
 }
 function full(){
  const used=new Set();
  return SUBJECTS.flatMap(m=>{
-  const out=byNeed(Q.filter(q=>q.m===m)).slice(0,QUOTA[m]);out.forEach(q=>used.add(q.t));
-  const gens=mix(Object.keys(GEN[m]||{}));
-  for(let i=0;out.length<QUOTA[m]&&gens.length&&i<200;i++){const q=generate(m,gens[i%gens.length],used);if(q)out.push(q)}
-  return out.sort((a,b)=>a.p<b.p?-1:a.p>b.p?1:0).map(shuffled);
+  const src=source(m),got=[0,0,0],out=[];
+  while(out.length<QUOTA[m]){const q=next(src,got,used);if(!q)break;out.push(q)}
+  return mix(out).sort((a,b)=>a.p<b.p?-1:a.p>b.p?1:0);
  });
 }
+/* 20 preguntas repartidas entre materias, con un máximo de 10 ya falladas */
 function daily(){
- const sorted=byNeed(Q),bad=sorted.filter(q=>rank(q)<=0).slice(0,10),by={};
- sorted.filter(q=>!bad.includes(q)).forEach(q=>(by[q.m]||(by[q.m]=[])).push(q));
- const out=[...bad],groups=mix(Object.values(by));
- while(out.length<20)for(const g of groups)if(g.length&&out.length<20)out.push(g.shift());
- return mix(out).map(shuffled);
+ const used=new Set(),got=[0,0,0],out=[],sources=mix(SUBJECTS.map(m=>source(m)));
+ let failed=0;
+ for(let i=0;out.length<20&&i<200;i++){
+  const src=sources[i%sources.length];
+  if(failed>=10)src.banks=src.banks.map(l=>l.filter(q=>rank(q)!==0));
+  const q=next(src,got,used);
+  if(q){out.push(q);if(rank(q)===0)failed++}
+ }
+ return mix(out);
 }
 function start(name,qs,min){
  S={name:name.slice(0,40),qs,i:0,a:{},mk:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
@@ -169,7 +197,7 @@ function card(m,update){
    const k=m+'|'+g,row=el('label'),b=el('input');b.type='checkbox';b.disabled=!has(m,g);
    syncs.push(()=>b.checked=sel.has(k));b.onchange=()=>set([k],b.checked);
    const fixed=bankOf(m,g).length;
-   row.append(b,el('span',n),el('small',GEN[m]?.[g]?'sin límite':fixed?fixed+(fixed===1?' fija':' fijas'):'pendiente'));list.append(row);
+   row.append(b,el('span',n),el('small',endless(m,g)?'sin límite':fixed?fixed+(fixed===1?' fija':' fijas'):'pendiente'));list.append(row);
   });
   show();head.append(lab,more);block.append(head,list);d.append(block);
  });
@@ -189,7 +217,7 @@ function builder(){
   savePrefs();const n=sel.size;btn.disabled=!n;
   if(!n){info.textContent='Marca al menos un tema en las tarjetas.';return}
   const share=cfg.n/n,each=Number.isInteger(share)?share:'entre '+Math.floor(share)+' y '+Math.ceil(share);
-  const avail=[...sel].reduce((s,k)=>{const [m,g]=k.split('|');return s+(GEN[m]?.[g]?MAXQ:bankOf(m,g).length)},0);
+  const avail=[...sel].reduce((s,k)=>{const [m,g]=k.split('|');return s+(endless(m,g)?MAXQ:bankOf(m,g).length)},0);
   info.textContent=n+(n===1?' tema':' temas')+' · '+each+' preguntas por tema · '+Math.round(cfg.min*60/cfg.n)+' s por pregunta.'+(avail<cfg.n?' Solo hay '+avail+' preguntas en esos temas: el examen será de '+avail+'.':'');
  };
  const row=el('div',null,'row');row.append(field('Preguntas','n',MAXQ,20),field('Minutos','min',300,26));
@@ -223,7 +251,7 @@ function summary(rows){
  return ['| Materia | Subtema | Aciertos | De |','|---|---|---|---|',...Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([k,[ok,v]])=>'| '+k+' | '+ok+' | '+v+' |')];
 }
 function item(n,x){
- const out=['### '+n+'. '+x.m+' · '+label(x.m,x.g)];
+ const out=['### '+n+'. '+x.m+' · '+label(x.m,x.g)+(LEVEL[x.lv]?' · '+LEVEL[x.lv]:'')];
  if(x.p)out.push('Texto base:','> '+quote(x.p));
  out.push('> '+quote(x.t));
  if(x.o)out.push(...x.o.map((o,k)=>'- '+'ABCD'[k]+') '+o));
@@ -256,7 +284,7 @@ function draw(){
  const time=el('strong',clock());time.id='clk';
  h.append(el('button','Inicio',null,()=>{home();scrollTo(0,0)}),el('span','Pregunta '+(i+1)+' de '+N),time);
  const done=Object.keys(S.a).length,bar=el('progress');bar.max=N;bar.value=done;
- c.append(el('p',q.m+' · '+label(q.m,q.g)+(q.e?' · avanzada':''),'tag'));
+ c.append(el('p',q.m+' · '+label(q.m,q.g)+(LEVEL[q.lv]?' · '+LEVEL[q.lv]:''),'tag'));
  if(q.p)c.append(el('p',q.p,'card'));
  c.append(el('p',q.t));
  q.o.forEach((o,k)=>c.append(el('button','ABCD'[k]+') '+o,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;save();draw()})));
@@ -271,7 +299,7 @@ function draw(){
 function result(){
  record(true);
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Errores y sin responder'));
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p',LEVEL.map((n,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);return a.length?n+': '+a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length:''}).filter(Boolean).join(' · ')),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Errores y sin responder'));
  S.qs.forEach((q,i)=>{if(S.a[i]===q.c)return;const d=el('div',null,'card question');d.style.setProperty('--c',COLORS[q.m]);d.append(el('p',(i+1)+'. '+q.m+' · '+label(q.m,q.g),'tag'));if(q.p)d.append(el('p',q.p));d.append(el('p',q.t),el('p','Tu respuesta: '+(S.a[i]??'sin responder')),el('p','Correcta: '+q.c));if(q.e)d.append(el('p','Por qué: '+q.e));$.append(d)});
 }
 setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);

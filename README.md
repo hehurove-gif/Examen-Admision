@@ -25,3 +25,6 @@ SELECT u.name, json_extract(j.value,'$.m') AS materia, json_extract(j.value,'$.g
 FROM attempts a JOIN users u ON u.id = a.user_id, json_each(a.answers) j
 GROUP BY u.id, materia, tema ORDER BY 1.0 * aciertos / intentos;
 ```
+
+
+Cada examen mezcla 30 % de preguntas fáciles, 50 % medias y 20 % difíciles (cuando los temas elegidos lo permiten). Los niveles están en `public/niveles.js` y en el sexto campo de cada línea de `reactivos*.js`; las variantes difíciles sin límite, en `public/generadores-dificiles.js`. El resultado y el historial se exportan en Markdown para analizarlos con cualquier IA.
