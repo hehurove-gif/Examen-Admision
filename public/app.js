@@ -1,6 +1,6 @@
 const $=document.getElementById('app');
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const Q=[];for(const [m,l] of Object.entries(B))l.forEach((r,k)=>{let [t,...o]=r,p='';if(/^T\d+\|/.test(t)){const i=t.indexOf('|');p=T[t.slice(0,i)];t=t.slice(i+1)}Q.push({m,g:G[m][k],t,p,c:o[0],o})});
+const Q=[];for(const [m,l] of Object.entries(B))l.forEach((r,k)=>{let [t,...o]=r,p='';if(/^T\d+\|/.test(t)){const i=t.indexOf('|');p=T[t.slice(0,i)];t=t.slice(i+1)}Q.push({m,g:G[m][k],t,p,c:o[0],o,e:X[m]?.[k]||''})});
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* Temas: los del temario oficial (temario.js); cada uno usa el banco fijo y, si hay, un generador */
@@ -81,7 +81,7 @@ function enter(u){
 }
 function record(finished){
  if(!S||S.rec)return;const r=[];
- S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null})});
+ S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null,c:q.c})});
  S.rec=true;save();
  if(!r.length)return;
  const at=new Date().toISOString();
@@ -89,9 +89,9 @@ function record(finished){
  H.log.push(l);rebuild();write(key('pendientes'),[...(read(key('pendientes'))||[]),l]);push();
 }
 /* Primero lo fallado, luego lo no visto, luego lo demás */
-const rank=q=>{const s=H.q[qid(q)];return !s?1:s.last?2+s.v:0};
+const rank=q=>{const s=H.q[qid(q)];return (!s?1:s.last?2+s.v:0)-(q.e?.5:0)};
 const byNeed=list=>mix([...list]).sort((a,b)=>rank(a)-rank(b));
-const shuffled=q=>({m:q.m,g:q.g,t:q.t,p:q.p,c:q.c,o:mix([...q.o])});
+const shuffled=q=>({m:q.m,g:q.g,t:q.t,p:q.p,c:q.c,e:q.e,o:mix([...q.o])});
 function generate(m,g,used){
  const f=GEN[m]?.[g];if(!f)return null;
  for(let k=0;k<40;k++){const x=f(),q={m,g,t:x.t,p:'',c:x.o[0],o:x.o};if(!used.has(q.t)){used.add(q.t);return q}}
@@ -119,7 +119,7 @@ function full(){
  });
 }
 function daily(){
- const sorted=byNeed(Q),bad=sorted.filter(q=>rank(q)===0).slice(0,10),by={};
+ const sorted=byNeed(Q),bad=sorted.filter(q=>rank(q)<=0).slice(0,10),by={};
  sorted.filter(q=>!bad.includes(q)).forEach(q=>(by[q.m]||(by[q.m]=[])).push(q));
  const out=[...bad],groups=mix(Object.values(by));
  while(out.length<20)for(const g of groups)if(g.length&&out.length<20)out.push(g.shift());
@@ -209,9 +209,44 @@ function home(){
  const w=weakness(),seen=H.log.reduce((s,l)=>s+l.r.length,0);
  if(!seen){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
  $.append(el('p','Has respondido '+seen+' preguntas. Con pocos intentos por tema, toma el porcentaje como pista.'));
+ $.append(exporter('Analizar todo mi historial con una IA',historyReport,'historial'));
  if(w.length)$.append(table([['Tema','Aciertos','%'],...w.map(x=>[x.k,x.ok+' / '+x.v,Math.round(100*x.p)+' %'])]));
  else $.append(el('p','Ningún tema por debajo de 80 % en lo que has respondido.'));
  $.append(el('h2','Todos los intentos ('+H.log.length+')'),table(H.log.slice().reverse().map(l=>[new Date(l.at).toLocaleDateString('es-MX'),l.name,l.n+' / '+l.x])));
+}
+/* Exportación en Markdown: la lee cualquier IA. No incluye el nombre del usuario. */
+const PROMPT='Soy aspirante al IPN (área de Ingeniería y Ciencias Físico Matemáticas; mi meta es ESCOM). Estos son resultados de un simulador de práctica con preguntas no oficiales, que pueden tener errores. Analízalos: 1) resuelve cada pregunta fallada y avísame si la respuesta marcada como correcta está mal; 2) explica mi error probable; 3) agrupa mis puntos débiles y dime en qué orden estudiarlos; 4) hazme 5 preguntas nuevas, más difíciles, sobre lo más débil, sin darme las respuestas hasta que conteste.';
+const BYID=new Map(Q.map(q=>[qid(q),q]));
+const quote=t=>String(t).replace(/\n/g,'\n> ');
+function summary(rows){
+ const by={};rows.forEach(a=>{const k=a.m+' | '+label(a.m,a.g),b=by[k]||(by[k]=[0,0]);b[0]+=a.ok;b[1]++});
+ return ['| Materia | Subtema | Aciertos | De |','|---|---|---|---|',...Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([k,[ok,v]])=>'| '+k+' | '+ok+' | '+v+' |')];
+}
+function item(n,x){
+ const out=['### '+n+'. '+x.m+' · '+label(x.m,x.g)];
+ if(x.p)out.push('Texto base:','> '+quote(x.p));
+ out.push('> '+quote(x.t));
+ if(x.o)out.push(...x.o.map((o,k)=>'- '+'ABCD'[k]+') '+o));
+ out.push('**Mi respuesta:** '+(x.resp??'sin responder'),'**Correcta según el simulador:** '+(x.c??'no registrada'));
+ if(x.e)out.push('**Explicación del simulador:** '+x.e);
+ return out.join('\n');
+}
+function examReport(s){
+ const rows=s.qs.map((q,i)=>({...q,resp:s.a[i]??null,ok:s.a[i]===q.c?1:0})),bad=rows.filter(x=>!x.ok);
+ return [PROMPT,'','## Examen: '+s.name,'Aciertos: '+(rows.length-bad.length)+' de '+rows.length,'',...summary(rows),'','## Preguntas falladas o sin responder ('+bad.length+')','',...bad.map((x,i)=>item(i+1,x)+'\n')].join('\n');
+}
+/* Historial: cada pregunta fallada una vez, las 80 más recientes */
+function historyReport(){
+ const rows=H.log.flatMap(l=>l.r),miss=new Map();
+ rows.forEach(a=>{if(a.ok)return;const n=(miss.get(a.k)?.n||0)+1;miss.delete(a.k);miss.set(a.k,{...a,n})});
+ const bad=[...miss.values()].reverse().slice(0,80).map(a=>{const q=BYID.get(a.k);return {m:a.m,g:a.g,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,e:q?.e,c:a.c??q?.c,resp:a.resp,n:a.n}});
+ return [PROMPT,'','## Historial','Exámenes: '+H.log.length+' · Respuestas: '+rows.length+' · Aciertos: '+rows.filter(a=>a.ok).length,'',...summary(rows),'','## Preguntas falladas ('+bad.length+' de '+miss.size+')','',...bad.map((x,i)=>item(i+1,x)+'\nVeces fallada: '+x.n+'\n')].join('\n');
+}
+function exporter(title,make,file){
+ const box=el('div',null,'card'),msg=el('p','Copia el reporte y pégalo en la IA que prefieras, o descárgalo y adjúntalo.'),row=el('div',null,'row');
+ const download=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([make()],{type:'text/markdown'}));a.download=file+'-'+new Date().toLocaleDateString('en-CA')+'.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ row.append(el('button','Copiar reporte',null,async()=>{try{await navigator.clipboard.writeText(make());msg.textContent='Copiado. Pégalo en tu IA.'}catch(e){msg.textContent='No se pudo copiar: usa «Descargar».'}}),el('button','Descargar .md',null,download));
+ box.append(el('strong',title),msg,row);return box;
 }
 function draw(){
  if(view==='home')return;
@@ -221,7 +256,7 @@ function draw(){
  const time=el('strong',clock());time.id='clk';
  h.append(el('button','Inicio',null,()=>{home();scrollTo(0,0)}),el('span','Pregunta '+(i+1)+' de '+N),time);
  const done=Object.keys(S.a).length,bar=el('progress');bar.max=N;bar.value=done;
- c.append(el('p',q.m+' · '+label(q.m,q.g),'tag'));
+ c.append(el('p',q.m+' · '+label(q.m,q.g)+(q.e?' · avanzada':''),'tag'));
  if(q.p)c.append(el('p',q.p,'card'));
  c.append(el('p',q.t));
  q.o.forEach((o,k)=>c.append(el('button','ABCD'[k]+') '+o,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;save();draw()})));
@@ -236,8 +271,8 @@ function draw(){
 function result(){
  record(true);
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),el('h2','Errores y sin responder'));
- S.qs.forEach((q,i)=>{if(S.a[i]===q.c)return;const d=el('div',null,'card question');d.style.setProperty('--c',COLORS[q.m]);d.append(el('p',(i+1)+'. '+q.m+' · '+label(q.m,q.g),'tag'));if(q.p)d.append(el('p',q.p));d.append(el('p',q.t),el('p','Tu respuesta: '+(S.a[i]??'sin responder')),el('p','Correcta: '+q.c));$.append(d)});
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Errores y sin responder'));
+ S.qs.forEach((q,i)=>{if(S.a[i]===q.c)return;const d=el('div',null,'card question');d.style.setProperty('--c',COLORS[q.m]);d.append(el('p',(i+1)+'. '+q.m+' · '+label(q.m,q.g),'tag'));if(q.p)d.append(el('p',q.p));d.append(el('p',q.t),el('p','Tu respuesta: '+(S.a[i]??'sin responder')),el('p','Correcta: '+q.c));if(q.e)d.append(el('p','Por qué: '+q.e));$.append(d)});
 }
 setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
 const last=read('simipn:usuario');
