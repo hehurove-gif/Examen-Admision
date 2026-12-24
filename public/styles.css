@@ -5,7 +5,7 @@ main{max-width:720px;margin:auto;padding:16px}header{display:flex;justify-conten
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
 .op{display:block;width:100%;text-align:left;margin:8px 0}.sel{border:2px solid var(--ac);font-weight:600}
-.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}.map button{padding:4px}.map .ans{background:var(--ac);color:var(--bg)}.map .mk{border:2px dashed var(--fg)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}.map button{padding:4px}.map .dk::after{content:' ?';font-weight:700}.map .ans{background:var(--ac);color:var(--bg)}.map .mk{border:2px dashed var(--fg)}
 .row{display:flex;gap:8px;flex-wrap:wrap}td,th{padding:4px 12px;text-align:left;border-bottom:1px solid var(--line)}
 input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:0;flex:1}
 footer{max-width:720px;margin:24px auto;padding:16px;text-align:center}a{color:var(--ac)}
@@ -47,3 +47,4 @@ progress{width:100%;accent-color:var(--ac)}button:disabled{opacity:.5;cursor:def
 label.attempt{border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--card);cursor:pointer}
 .attempt input{flex:none;width:20px;height:20px;padding:0;accent-color:var(--ac)}
 .info{display:flex;flex:1;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;min-width:0}.info small{width:100%}.score{white-space:nowrap}
+.doubt{display:inline-block;margin:4px 0;padding:2px 10px;border:2px dashed var(--fg);border-radius:99px;font-weight:700;font-size:.85em}

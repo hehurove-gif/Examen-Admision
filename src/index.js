@@ -54,6 +54,7 @@ async function saveAttempt(request, env) {
     c: typeof x.c === 'string' ? x.c.slice(0, 200) : undefined,
     o: Array.isArray(x.o) ? x.o.slice(0, 4).map((o) => String(o).slice(0, 200)) : undefined,
     e: typeof x.e === 'string' ? x.e.slice(0, 500) : undefined,
+    d: x.d ? 1 : undefined,
   }));
   const correct = answers.reduce((sum, x) => sum + x.ok, 0);
 
