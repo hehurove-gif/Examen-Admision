@@ -44,6 +44,7 @@ async function api(path,body,method='POST'){
 }
 function rebuild(){
  H.log.sort((a,b)=>a.at<b.at?-1:1);H.q={};
+ if(U)write(key('historial'),H.log);
  H.log.forEach(l=>l.r.forEach(a=>{const s=H.q[a.k]||(H.q[a.k]={v:0,ok:0,last:0});s.v++;s.ok+=a.ok;s.last=a.ok}));
 }
 function status(t){sync=t;const e=document.getElementById('sync');if(e)e.textContent=t}
@@ -73,6 +74,7 @@ function annotate(l,i,change){
  if(S?.log?.uid===l.uid)save();
  const pending=read(key('pendientes'))||[],p=pending.find(x=>x.uid===l.uid);
  if(p){Object.assign(p.r[i],change);write(key('pendientes'),pending)}
+ write(key('historial'),H.log);
  write(key('marcas'),[...(read(key('marcas'))||[]).filter(x=>!same(x,mark)),mark]);push();
 }
 async function load(){
@@ -108,7 +110,8 @@ function enter(u){
  S=read(key('examen'));if(S&&!S.qs)S=null;
  const p=read(key('prefs'))||{};
  sel=new Set((p.sel||[]).map(k=>{const [m,g]=k.split('|');return m+'|'+code(m,g)}).filter(k=>{const [m,g]=k.split('|');return NAMES[m]?.[g]&&has(m,g)}));cfg=p.cfg||{n:20,min:26};open=new Set();
- H={q:{},log:read(key('pendientes'))||[]};rebuild();loaded=false;history.replaceState(null,'','#/');home();load();
+ const saved=read(key('historial'))||[];
+ H={q:{},log:[...saved,...(read(key('pendientes'))||[]).filter(p=>!saved.some(a=>a.uid===p.uid))]};applyMarks();rebuild();loaded=false;history.replaceState(null,'','#/');home();load();
 }
 function record(finished){
  if(!S||S.rec)return;const r=[];
@@ -279,7 +282,7 @@ function home(){
  setUrl('#/');view='home';
  const row=el('div',null,'actions');
  if(S&&!S.done)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
- row.append(el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)));
+ row.append(reviewButton(),el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)),el('button','Formulario',null,()=>{formulasView();scrollTo(0,0)}));
  const b=builder(),cards=el('div',null,'cards');
  SUBJECTS.forEach(m=>cards.append(card(m,b.update)));
  const st=el('p',sync);st.id='sync';
@@ -450,3 +453,6 @@ setInterval(()=>{if(!U||!S||S.done)return;
 const last=read('simipn:usuario'),entry=location.hash,state=history.state;
 if(last){enter(last);if(entry&&entry!=='#/'&&entry!=='#/nombres'){history.replaceState(state,'',entry);route()}}
 else{history.replaceState(null,'','#/nombres');login()}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',()=>{if(U)load()});

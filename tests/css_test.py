@@ -47,7 +47,7 @@ def main():
         browser = p.chromium.launch()
         for width in (320, 375, 768, 1280):
             for scheme in ('light', 'dark'):
-                page = browser.new_page(viewport={'width': width, 'height': 800}, color_scheme=scheme)
+                page = browser.new_page(service_workers='block', viewport={'width': width, 'height': 800}, color_scheme=scheme)
                 page.set_default_timeout(8000)
                 errors = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
@@ -74,6 +74,8 @@ def main():
                 page.locator('summary').first.click(); page.locator('.subject .more').first.click()
                 page.locator('table .link').first.click(); page.locator('details.review summary').first.click(); check('preguntas')
                 page.click('text=← Cuenta')
+                page.click('text=← Inicio'); page.click('text=Formulario'); page.locator('.flash summary').first.click(); check('formulario')
+                page.click('text=← Inicio'); page.click('.user')
                 page.click('text=Historial de exámenes'); check('historial')
                 page.click('text=Seleccionar para'); check('seleccion')
                 page.click('text=Cancelar'); page.locator('.attempt').first.click(); check('detalle')

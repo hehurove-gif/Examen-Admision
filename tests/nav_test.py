@@ -18,7 +18,7 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page()
+        page = browser.new_page(service_workers='block')
         page.set_default_timeout(8000)
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.route('**/api/**', api)
