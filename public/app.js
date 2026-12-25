@@ -305,10 +305,10 @@ function saveMd(text,name){
  const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown'}));a.download=name+'.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function exporter(title,make,file){
- const box=el('div',null,'card'),msg=el('p','Copia el reporte y pégalo en la IA que prefieras, o descárgalo y adjúntalo.'),row=el('div',null,'row');
+ const box=el('div',null,'card'),msg=el('p','Pide la explicación aquí mismo, o copia o descarga el reporte para usar otra IA.'),row=el('div',null,'row');
  const download=()=>saveMd(make(),file+'-'+new Date().toLocaleDateString('en-CA'));
  row.append(el('button','Copiar reporte',null,async()=>{try{await navigator.clipboard.writeText(make());msg.textContent='Copiado. Pégalo en tu IA.'}catch(e){msg.textContent='No se pudo copiar: usa «Descargar».'}}),el('button','Descargar .md',null,download));
- box.append(el('strong',title),msg,row);return box;
+ box.append(el('strong',title),msg,row,aiBox('Explicar aquí con Gemini',make));return box;
 }
 /* Revisión: verde si fue correcta, rojo si fue incorrecta o quedó sin responder */
 function review(items){
@@ -327,6 +327,7 @@ function review(items){
   });
   else d.append(el('p','Tu respuesta: '+(x.resp??'sin responder'),'choice '+cls),el('p','Correcta: '+(x.c??'no registrada'),'choice good'));
   if(x.e)d.append(el('p','Por qué: '+x.e));
+  d.append(aiBox('Explícame esta pregunta',()=>questionPrompt(x)));
   const n=el('button',i+1,cls+(x.d?' dk':''),()=>d.scrollIntoView({behavior:'smooth'}));
   n.setAttribute('aria-label','Pregunta '+(i+1)+': '+state+(x.d?', marcada como duda':''));
   map.append(n);list.append(d);
