@@ -52,4 +52,4 @@ En el resultado, el historial y «Tus preguntas» se puede pedir la explicación
 - **Cloudflare:** Workers & Pages → examen-admision → Settings → Variables and Secrets → Add → tipo **Secret**, nombre `GEMINI_API_KEY`.
 - **Local:** crea `.dev.vars` (ya está en `.gitignore`) con `GEMINI_API_KEY=tu_key`.
 
-El modelo es `gemini-3.8-flash`; para usar otro agrega `GEMINI_MODEL`. No hay límite propio de uso: cualquiera con el enlace consume tu cuota.
+Las preguntas sueltas usan primero `gemini-3.5-flash-lite` y el análisis de un examen usa primero `gemini-3.8-flash` (cámbialo con `GEMINI_MODEL`); si uno está saturado o tarda, contesta el otro. No hay límite propio de uso: cualquiera con el enlace consume tu cuota.
