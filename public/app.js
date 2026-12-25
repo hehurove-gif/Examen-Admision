@@ -112,7 +112,7 @@ function enter(u){
 }
 function record(finished){
  if(!S||S.rec)return;const r=[];
- S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null,c:q.c,o:q.o,e:BYID.has(qid(q))?undefined:q.e||undefined,d:S.dk?.[i]?1:undefined,s:S.tm?.[i]||0,bv:bankVersion()})});
+ S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null,c:q.c,o:q.o,e:BYID.has(qid(q))?undefined:q.e||undefined,d:S.dk?.[i]?1:undefined,s:S.tm?.[i]||0,no:S.no?.[i]?.length?S.no[i]:undefined,bv:bankVersion()})});
  S.rec=true;save();
  if(!r.length)return;
  const at=new Date().toISOString();
@@ -182,7 +182,7 @@ function daily(){
  return mix(out);
 }
 function start(name,qs,min,base){
- S={name:name.slice(0,40),qs,base,i:0,a:{},mk:{},dk:{},tm:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
+ S={name:name.slice(0,40),qs,base,i:0,a:{},mk:{},dk:{},tm:{},no:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
 }
 function go(name,make,min,base){
  const qs=make();
@@ -294,9 +294,9 @@ const historyReport=mode=>merged(H.log,mode);
 function tagger(l,i,x){
  const box=el('div',null,'tagger'),paint=()=>{
   const a=l.r[i],row=el('div',null,'row');
-  const toggle=(text,on,change)=>{const b=el('button',text,on?'primary':null,()=>{annotate(l,i,change);paint();box.querySelector('[data-t="'+text+'"]').focus({preventScroll:true})});b.setAttribute('aria-pressed',on);b.dataset.t=text;return b};
+  const toggle=(text,on,change)=>{const b=el('button',text,on?'primary':null,()=>{annotate(l,i,change);Object.assign(x,change);paint();box.querySelector('[data-t="'+text+'"]').focus({preventScroll:true})});b.setAttribute('aria-pressed',on);b.dataset.t=text;return b};
   const parts=[];
-  if(!x.ok){const why=el('div',null,'row');for(const [k,n] of Object.entries(CAUSES))why.append(toggle(n,a.why===k,{why:a.why===k?null:k}));parts.push(el('p','¿Por qué fallaste?'),why)}
+  if(!x.ok){const why=el('div',null,'row');for(const [k,[n]] of Object.entries(CAUSES))why.append(toggle(n,a.why===k,{why:a.why===k?null:k}));parts.push(el('p','¿Por qué fallaste?'),why)}
   row.append(toggle('Reportar error en el reactivo',!!a.rep,{rep:a.rep?0:1}));
   box.replaceChildren(...parts,row);
  };
@@ -313,7 +313,7 @@ function review(items,l){
   if(x.p)d.append(el('p',x.p,'card'));
   d.append(el('p',x.t));
   if(x.o)x.o.forEach((o,k)=>{
-   const right=o===x.c,mine=o===x.resp,note=right&&mine?' — tu respuesta, correcta':right?' — correcta':mine?' — tu respuesta':'';
+   const right=o===x.c,mine=o===x.resp,note=(right&&mine?' — tu respuesta, correcta':right?' — correcta':mine?' — tu respuesta':'')+(x.no?.includes(o)?' — la descartaste':'');
    d.append(el('p','ABCD'[k]+') '+o+note,'choice'+(right?' good':mine?' bad':'')));
   });
   else d.append(el('p','Tu respuesta: '+(x.resp??'sin responder'),'choice '+cls),el('p','Correcta: '+(x.c??'no registrada'),'choice good'));
@@ -329,7 +329,7 @@ function review(items,l){
 /* Reconstruye un intento guardado; el texto base y los datos que falten salen del banco */
 function restore(a){
  const same=Q.filter(q=>qid(q).slice(0,300)===a.k),q=same.find(q=>q.c===a.c)||same[0];
- return {k:a.k,s:a.s,why:a.why,rep:a.rep,bv:a.bv,m:a.m,g:a.g,ok:a.ok,resp:a.resp,d:a.d,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,lv:q?.lv,e:a.e??q?.e,c:a.c??q?.c,o:a.o??(q&&[...q.o].sort())};
+ return {k:a.k,no:a.no,s:a.s,why:a.why,rep:a.rep,bv:a.bv,m:a.m,g:a.g,ok:a.ok,resp:a.resp,d:a.d,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,lv:q?.lv,e:a.e??q?.e,c:a.c??q?.c,o:a.o??(q&&[...q.o].sort())};
 }
 const when=l=>new Date(l.at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
 /* Un .md por examen; la fecha y la hora en el nombre evitan que se encimen */
@@ -414,7 +414,15 @@ function draw(){
  const tags=el('div',null,'tags'),tag=subject(q.m,label(q.m,q.g));tag.classList.add('tag');tags.append(tag);if(LEVEL[q.lv])tags.append(level(q.lv));c.append(tags);
  if(q.p)c.append(el('p',q.p,'card'));
  c.append(el('p',q.t,'statement'));
- q.o.forEach((o,k)=>{const b=el('button',null,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;save();draw()});b.setAttribute('aria-pressed',S.a[i]===o);b.append(el('b','ABCD'[k]),el('span',o));c.append(b)});
+ const out=S.no?.[i]||[];
+ q.o.forEach((o,k)=>{
+  const off=out.includes(o),row=el('div',null,'opt'+(off?' off':''));
+  /* elegir una opción descartada la recupera; descartar la elegida quita la respuesta */
+  const b=el('button',null,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;if(off)S.no[i]=out.filter(x=>x!==o);save();draw()});b.setAttribute('aria-pressed',S.a[i]===o);b.append(el('b','ABCD'[k]),el('span',o));
+  const x=el('button',off?'↺':'✕','drop',()=>{(S.no||(S.no={}))[i]=off?out.filter(y=>y!==o):[...out,o];if(!off&&S.a[i]===o)delete S.a[i];save();draw();$.querySelectorAll('.drop')[k].focus({preventScroll:true})});
+  x.setAttribute('aria-label',(off?'Recuperar':'Descartar')+' la opción '+'ABCD'[k]);x.title=off?'Recuperar':'Descartar';
+  row.append(b,x);c.append(row);
+ });
  const nav=el('div',null,'row');
  const move=n=>{S.i=Math.min(N-1,Math.max(0,n));save();draw();scrollTo(0,0)};
  nav.append(el('button','← Anterior',null,()=>move(i-1)),el('button',S.mk[i]?'Quitar marca':'Marcar para revisar',null,()=>{S.mk[i]=!S.mk[i];save();draw()}),el('button',S.dk?.[i]?'Quitar duda':'Marcar como duda',null,()=>{(S.dk||(S.dk={}))[i]=!S.dk[i];save();draw()}),el('button','Siguiente →','primary',()=>move(i+1)));
@@ -431,7 +439,7 @@ function byLevel(){
 function result(){
  record(true);
  const l=H.log.find(x=>x.uid===S.log?.uid)||S.log;
- const rows=S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0}));
+ const rows=S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0,no:S.no?.[i]}));
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0,q.m,label(q.m,q.g)]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
  $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Ver mis estadísticas',null,()=>{account();scrollTo(0,0)}),...(l?[exporter('Analizar este examen con una IA',mode=>attemptReport(l,mode),fileName(l))]:[]),el('h2','Revisión'),...review(rows,l));
 }

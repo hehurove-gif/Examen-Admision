@@ -2,7 +2,7 @@
 const MAX_USERS = 50;
 const MAX_BODY = 500_000;
 const MAX_ATTEMPTS = 3000;
-const CAUSES = ['concepto', 'calculo', 'lectura', 'mala'];
+const CAUSES = ['nada', 'formula', 'concepto', 'calculo', 'lectura', 'duda', 'adivine', 'tiempo', 'mala'];
 
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
@@ -59,6 +59,7 @@ async function saveAttempt(request, env) {
     s: Number.isInteger(x.s) && x.s >= 0 ? Math.min(x.s, 86_400) : undefined,
     why: CAUSES.includes(x.why) ? x.why : undefined,
     rep: x.rep ? 1 : undefined,
+    no: Array.isArray(x.no) ? x.no.slice(0, 4).map((o) => String(o).slice(0, 200)) : undefined,
     bv: typeof x.bv === 'string' ? x.bv.slice(0, 20) : undefined,
   }));
   const correct = answers.reduce((sum, x) => sum + x.ok, 0);
