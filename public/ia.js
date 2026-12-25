@@ -1,0 +1,55 @@
+/* Explicaciones con Gemini dentro de la página. La API key vive en el servidor (/api/ai). */
+const chats=new Map(); // por pregunta o reporte: sobrevive a volver a dibujar la pantalla
+
+/* Markdown básico armado con nodos: el texto de la IA nunca se interpreta como HTML */
+function inline(node,text){
+ text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(t=>{
+  if(!t)return;
+  if(t.startsWith('**')&&t.endsWith('**')&&t.length>4)node.append(el('strong',t.slice(2,-2)));
+  else if(t.startsWith('`')&&t.endsWith('`')&&t.length>2)node.append(el('code',t.slice(1,-1)));
+  else node.append(t);
+ });
+ return node;
+}
+function markdown(text){
+ const out=el('div',null,'md');let list=null,code=null;
+ text.split('\n').forEach(line=>{
+  if(line.trim().startsWith('```')){code=code?null:out.appendChild(el('pre'));list=null;return}
+  if(code){code.textContent+=line+'\n';return}
+  const h=line.match(/^#{1,6}\s+(.*)/),b=line.match(/^\s*[-*]\s+(.*)/),n=line.match(/^\s*(\d+)[.)]\s+(.*)/);
+  if(b||n){
+   const tag=b?'UL':'OL';
+   if(list?.tagName!==tag){list=out.appendChild(el(tag.toLowerCase()));if(n)list.start=Number(n[1])}
+   list.append(inline(el('li'),b?b[1]:n[2]));return;
+  }
+  if(!line.trim())return;
+  list=null;out.append(inline(el(h?'h4':'p'),h?h[1]:line));
+ });
+ return out;
+}
+async function ask(chat,text){
+ chat.msgs.push({role:'user',text});chat.busy=true;chat.error='';chat.paint();
+ try{chat.msgs.push({role:'model',text:(await api('/api/ai',{messages:chat.msgs})).text})}
+ catch(e){chat.retry=chat.msgs.pop().text;chat.error=e.message}
+ chat.busy=false;chat.paint();
+}
+/* Botón que pide la explicación y luego permite seguir preguntando */
+function aiBox(label,make){
+ const prompt=make(),id=U.id+'|'+prompt,box=el('div',null,'ai');
+ const chat=chats.get(id)||{msgs:[],busy:false,error:'',retry:''};chats.set(id,chat);
+ chat.paint=()=>{
+  box.replaceChildren();
+  chat.msgs.slice(1).forEach(m=>box.append(m.role==='user'?el('p',m.text,'mine'):markdown(m.text)));
+  if(chat.busy){const w=el('p','Gemini está pensando…','wait');w.setAttribute('role','status');box.append(w);return}
+  if(chat.error){const e=el('p',chat.error,'err');e.setAttribute('role','alert');box.append(e)}
+  if(!chat.msgs.length){box.append(el('button',chat.error?'Reintentar':label,'ask',()=>ask(chat,prompt)));return}
+  const form=el('form',null,'row'),input=el('input'),send=el('button','Preguntar');
+  input.placeholder='Pregúntale algo más…';input.setAttribute('aria-label','Tu pregunta para Gemini');input.maxLength=2000;input.required=true;send.type='submit';
+  if(chat.error)input.value=chat.retry;
+  form.onsubmit=e=>{e.preventDefault();ask(chat,input.value.trim())};
+  form.append(input,send);box.append(form);
+ };
+ chat.paint();return box;
+}
+/* Una sola pregunta del historial o de la revisión */
+const questionPrompt=x=>['Soy aspirante al IPN. Explícame paso a paso esta pregunta de un simulador de práctica no oficial: cómo se resuelve, por qué es correcta la opción correcta y, si fallé, cuál fue mi error probable. Si la respuesta marcada como correcta está mal, dímelo.','',item(1,x)].join('\n');

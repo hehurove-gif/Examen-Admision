@@ -118,3 +118,11 @@ details.review summary{cursor:pointer;list-style:none}details.review summary::-w
 .jump{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 .jump button{flex:1 0 auto;padding:8px 6px;white-space:nowrap}
 .anchor{scroll-margin-top:68px}
+
+/* Explicaciones con Gemini */
+.ai{margin-top:12px;overflow-wrap:anywhere}.ai .row{margin-top:10px}.ai input{flex:1 1 180px}
+.ask{border-color:var(--ac);color:var(--ac);font-weight:600}
+.md{margin:12px 0;padding:4px 14px;border-left:4px solid var(--ac);background:var(--bg);border-radius:8px}
+.review .md p,.md p{white-space:normal}.md h4{margin:12px 0 6px}.md ul,.md ol{padding-left:22px}
+.md pre{white-space:pre-wrap}.md code{font-family:ui-monospace,monospace}
+.mine{font-weight:600}.wait{color:var(--muted)}

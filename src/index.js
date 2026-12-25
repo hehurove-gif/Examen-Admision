@@ -1,6 +1,6 @@
 // API del simulacro. Los archivos de public/ se sirven solos; aquí solo llega /api/*.
 const MAX_USERS = 50;
-const MAX_BODY = 200_000;
+const MAX_BODY = 500_000;
 const MAX_ATTEMPTS = 3000;
 
 const json = (data, status = 200) =>
@@ -91,6 +91,48 @@ async function deleteAttempts(request, env) {
   return json({ ok: true });
 }
 
+// Explicaciones con Gemini. La key es el secreto GEMINI_API_KEY; GEMINI_MODEL es opcional
+const MODEL = 'gemini-3.8-flash';
+const SYSTEM = 'Eres un tutor para el examen de admisión del IPN. Responde en español, claro y paso a paso. ' +
+  'Escribe las fórmulas en texto plano con símbolos Unicode, sin LaTeX ni tablas.';
+
+async function explain(request, env) {
+  if (!env.GEMINI_API_KEY) return fail('Falta configurar la variable GEMINI_API_KEY en el servidor.', 503);
+  const data = await body(request);
+  const messages = data?.messages;
+  const valid = Array.isArray(messages) && messages.length > 0 && messages.length <= 40 &&
+    messages.every((m) => ['user', 'model'].includes(m?.role) && typeof m.text === 'string' && m.text.trim()) &&
+    messages.at(-1).role === 'user';
+  if (!valid) return fail('La conversación no es válida o ya es demasiado larga.');
+
+  const model = encodeURIComponent(env.GEMINI_MODEL || MODEL);
+  let response;
+  try {
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+      }),
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch (error) {
+    console.error(error);
+    return fail('Gemini no respondió a tiempo. Inténtalo de nuevo.', 504);
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok) {
+    console.error('Gemini', response.status, result?.error?.message);
+    if (response.status === 429) return fail('Se agotó la cuota de Gemini por ahora. Inténtalo más tarde.', 429);
+    return fail(`Gemini rechazó la solicitud (${response.status}): ${result?.error?.message || 'sin detalle'}`, 502);
+  }
+  const candidate = result?.candidates?.[0];
+  const text = (candidate?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
+  if (!text) return fail('Gemini no devolvió texto. Inténtalo de nuevo.', 502);
+  return json({ text: candidate.finishReason === 'MAX_TOKENS' ? text + '\n\n(Respuesta cortada: pídele que continúe.)' : text });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -104,6 +146,7 @@ export default {
       if (route === 'GET /api/attempts') return await listAttempts(url, env);
       if (route === 'POST /api/attempts') return await saveAttempt(request, env);
       if (route === 'DELETE /api/attempts') return await deleteAttempts(request, env);
+      if (route === 'POST /api/ai') return await explain(request, env);
       return fail('No encontrado.', 404);
     } catch (error) {
       console.error(error);

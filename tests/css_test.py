@@ -51,7 +51,8 @@ def main():
                 page.set_default_timeout(8000)
                 errors = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
-                page.route('**/api/**', lambda r: r.fulfill(json={'users': [{'id': 1, 'name': 'Prueba'}], 'attempts': [], 'ok': True}))
+                page.route('**/api/**', lambda r: r.fulfill(json={'users': [{'id': 1, 'name': 'Prueba'}], 'attempts': [], 'ok': True,
+                    'text': '## Explicación\nSe usa **F = ma**.\n1. Sustituye `m`.\n- Unidades: N\n' + 'palabra_muy_larga_' * 8}))
 
                 def check(view):
                     page.mouse.move(0, 0)
@@ -68,6 +69,7 @@ def main():
                 for i in range(1, 8):
                     page.click('text=Siguiente →'); page.locator('.op').nth(i % 4).click()
                 page.click('.finish'); page.click('.finish'); check('resultado')
+                page.locator('.ask').first.click(); page.wait_for_selector('.md'); check('gemini')
                 page.click('text=Ver mis estadísticas'); check('cuenta')
                 page.locator('summary').first.click(); page.locator('.subject .more').first.click()
                 page.locator('table .link').first.click(); page.locator('details.review summary').first.click(); check('preguntas')
