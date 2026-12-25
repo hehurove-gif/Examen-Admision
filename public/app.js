@@ -294,9 +294,9 @@ const historyReport=mode=>merged(H.log,mode);
 function tagger(l,i,x){
  const box=el('div',null,'tagger'),paint=()=>{
   const a=l.r[i],row=el('div',null,'row');
-  const toggle=(text,on,change)=>{const b=el('button',text,on?'primary':null,()=>{annotate(l,i,change);paint();box.querySelector('[data-t="'+text+'"]').focus({preventScroll:true})});b.setAttribute('aria-pressed',on);b.dataset.t=text;return b};
+  const toggle=(text,on,change)=>{const b=el('button',text,on?'primary':null,()=>{annotate(l,i,change);Object.assign(x,change);paint();box.querySelector('[data-t="'+text+'"]').focus({preventScroll:true})});b.setAttribute('aria-pressed',on);b.dataset.t=text;return b};
   const parts=[];
-  if(!x.ok){const why=el('div',null,'row');for(const [k,n] of Object.entries(CAUSES))why.append(toggle(n,a.why===k,{why:a.why===k?null:k}));parts.push(el('p','¿Por qué fallaste?'),why)}
+  if(!x.ok){const why=el('div',null,'row');for(const [k,[n]] of Object.entries(CAUSES))why.append(toggle(n,a.why===k,{why:a.why===k?null:k}));parts.push(el('p','¿Por qué fallaste?'),why)}
   row.append(toggle('Reportar error en el reactivo',!!a.rep,{rep:a.rep?0:1}));
   box.replaceChildren(...parts,row);
  };

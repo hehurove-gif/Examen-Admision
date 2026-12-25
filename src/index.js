@@ -2,7 +2,7 @@
 const MAX_USERS = 50;
 const MAX_BODY = 500_000;
 const MAX_ATTEMPTS = 3000;
-const CAUSES = ['concepto', 'calculo', 'lectura', 'mala'];
+const CAUSES = ['nada', 'formula', 'concepto', 'calculo', 'lectura', 'duda', 'adivine', 'tiempo', 'mala'];
 
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { 'cache-control': 'no-store' } });

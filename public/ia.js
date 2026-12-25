@@ -42,7 +42,7 @@ function aiBox(label,make){
   chat.msgs.slice(1).forEach(m=>box.append(m.role==='user'?el('p',m.text,'mine'):markdown(m.text)));
   if(chat.busy){const w=el('p','Gemini está pensando…','wait');w.setAttribute('role','status');box.append(w);return}
   if(chat.error){const e=el('p',chat.error,'err');e.setAttribute('role','alert');box.append(e)}
-  if(!chat.msgs.length){box.append(el('button',chat.error?'Reintentar':label,'ask',()=>ask(chat,prompt)));return}
+  if(!chat.msgs.length){box.append(el('button',chat.error?'Reintentar':label,'ask',()=>ask(chat,make())));return}
   const form=el('form',null,'row'),input=el('input'),send=el('button','Preguntar');
   input.placeholder='Pregúntale algo más…';input.setAttribute('aria-label','Tu pregunta para Gemini');input.maxLength=2000;input.required=true;send.type='submit';
   if(chat.error)input.value=chat.retry;
@@ -52,4 +52,4 @@ function aiBox(label,make){
  chat.paint();return box;
 }
 /* Una sola pregunta del historial o de la revisión */
-const questionPrompt=x=>['Soy aspirante al IPN. Explícame paso a paso esta pregunta de un simulador de práctica no oficial: cómo se resuelve, por qué es correcta la opción correcta y, si fallé, cuál fue mi error probable. Si la respuesta marcada como correcta está mal, dímelo.','',item(1,x)].join('\n');
+const questionPrompt=x=>['Soy aspirante al IPN. Explícame paso a paso esta pregunta de un simulador de práctica no oficial: cómo se resuelve, por qué es correcta la opción correcta y, si fallé, cuál fue mi error probable. Si indico la causa de mi error, enfoca la explicación en ella. Si la respuesta marcada como correcta está mal, dímelo.','',item(1,x),...(x.why?['**Causa de mi error:** '+causeText(x.why)]:[])].join('\n');

@@ -1,11 +1,23 @@
 /* Exportación en Markdown: datos estructurados y, aparte, el prompt para la IA. No incluye el nombre del usuario. */
 const MODES={
- auditoria:['Auditoría completa','Analízalos: 1) resuelve cada pregunta fallada o sin responder y avísame si la respuesta marcada como correcta está mal; 2) explica mi error probable (usa error_cause y time_spent_sec cuando existan); 3) agrupa mis puntos débiles y dime en qué orden estudiarlos; 4) hazme 5 preguntas nuevas, más difíciles, sobre lo más débil, sin darme las respuestas hasta que conteste. Las marcadas como duda son temas que no domino aunque haya acertado: explícamelos desde cero.'],
- dudas:['Explicar solo dudas','Las preguntas listadas son las que marqué como duda. Explícame cada tema desde cero, resuelve la pregunta paso a paso y avísame si la respuesta marcada como correcta está mal. Al final hazme una pregunta de comprobación por tema, sin darme la respuesta hasta que conteste.'],
- repaso:['Generar examen de repaso','Con las preguntas que fallé o marqué como duda, hazme un examen nuevo de 10 preguntas de opción múltiple (4 opciones), priorizando los subtemas con menos aciertos y los que más veces he fallado. No repitas las preguntas originales ni me des las respuestas hasta que conteste todas.']
+ auditoria:['Auditoría completa','Analízalos: 1) resuelve cada pregunta fallada o sin responder y avísame si la respuesta marcada como correcta está mal; 2) explica mi error probable; si hay error_cause, es la causa que yo marqué, así que adapta la explicación a ella (nada: enseña el tema desde cero; formula: da la fórmula, qué es cada letra, cómo recordarla y un ejemplo; concepto: contrasta lo que confundí; calculo: señala el paso donde se suele fallar; lectura: indica la palabra clave; duda: explica cómo descartar entre las dos; adivine: trátala como tema no dominado; tiempo: enseña un atajo; mala: revisa si la clave es correcta), y considera time_spent_sec; 3) agrupa mis puntos débiles y dime en qué orden estudiarlos; 4) hazme 5 preguntas nuevas, más difíciles, sobre lo más débil, sin darme las respuestas hasta que conteste. Las marcadas como duda son temas que no domino aunque haya acertado: explícamelos desde cero.'],
+ dudas:['Explicar solo dudas','Las preguntas listadas son las que marqué como duda. Explícame cada tema desde cero (toma en cuenta error_cause si aparece), resuelve la pregunta paso a paso y avísame si la respuesta marcada como correcta está mal. Al final hazme una pregunta de comprobación por tema, sin darme la respuesta hasta que conteste.'],
+ repaso:['Generar examen de repaso','Con las preguntas que fallé o marqué como duda, hazme un examen nuevo de 10 preguntas de opción múltiple (4 opciones), priorizando los subtemas con menos aciertos, los que más veces he fallado y los de error_cause nada, formula o concepto. No repitas las preguntas originales ni me des las respuestas hasta que conteste todas.']
 };
 const INTRO='Soy aspirante al IPN (área de Ingeniería y Ciencias Físico Matemáticas; mi meta es ESCOM). Estos son resultados de un simulador de práctica con preguntas no oficiales, que pueden tener errores. ';
-const CAUSES={concepto:'Concepto',calculo:'Cálculo o signo',lectura:'Lectura',mala:'Mala pregunta'};
+/* [botón, qué significa en el reporte para la IA] */
+const CAUSES={
+ nada:['No sé nada del tema','no conozco el tema: hay que explicarlo desde cero'],
+ formula:['No me sabía la fórmula','no sabía o no recordé la fórmula'],
+ concepto:['Confundí el concepto','conozco el tema, pero confundí un concepto'],
+ calculo:['Cálculo, signo o unidades','sabía el método y fallé en la operación, el signo o las unidades'],
+ lectura:['Leí mal','leí mal la pregunta o las opciones'],
+ duda:['Dudé entre dos','dudé entre dos opciones y elegí la incorrecta'],
+ adivine:['Adiviné','contesté al azar'],
+ tiempo:['Me faltó tiempo','no alcancé a resolverla'],
+ mala:['Mala pregunta','creo que la pregunta o su clave están mal']
+};
+const causeText=c=>CAUSES[c]?CAUSES[c][1]:null;
 const SLOW=115; // segundos: 1.5 veces el ritmo del examen completo
 const PREFIX={'Matemáticas':'MAT','Comprensión lectora':'LEC','Competencia escrita':'ESC','Física':'FIS','Química':'QUI','Biología':'BIO','Historia y entorno':'HIS','Inglés':'ING'};
 /* Cambia solo cuando cambia alguna pregunta fija, opción o respuesta */
@@ -34,7 +46,7 @@ function failures(until){
  return {q,s};
 }
 function metaLines(x,f){
- const out=['- question_id: '+questionId(x),'- status: '+statusOf(x),'- flagged_doubt: '+!!x.d,'- time_spent_sec: '+(x.s??'null')+(x.s>SLOW?' # lento':''),'- error_cause: '+(x.why||'null'),'- reported: '+!!x.rep,'- times_failed: '+(f.q.get(x.k)||0),'- subtopic_times_failed: '+(f.s.get(x.m+'|'+code(x.m,x.g))||0)];
+ const out=['- question_id: '+questionId(x),'- status: '+statusOf(x),'- flagged_doubt: '+!!x.d,'- time_spent_sec: '+(x.s??'null')+(x.s>SLOW?' # lento':''),'- error_cause: '+(x.why?x.why+' # '+causeText(x.why):'null'),'- reported: '+!!x.rep,'- times_failed: '+(f.q.get(x.k)||0),'- subtopic_times_failed: '+(f.s.get(x.m+'|'+code(x.m,x.g))||0)];
  if(x.seen)out.push('- times_seen: '+x.seen);
  return out;
 }
