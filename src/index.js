@@ -112,8 +112,9 @@ async function deleteAttempts(request, env) {
 }
 
 // Explicaciones con Gemini. La key es el secreto GEMINI_API_KEY; GEMINI_MODEL es opcional
+// Preguntas sueltas: primero el ligero. Análisis de exámenes (deep): primero el pesado. El otro queda de respaldo
 const MODEL = 'gemini-3.8-flash';
-const BACKUP = 'gemini-3.5-flash-lite'; // si el principal está saturado
+const LITE = 'gemini-3.5-flash-lite';
 const SYSTEM = 'Eres un tutor para el examen de admisión del IPN. Responde en español y ve directo al grano: ' +
   'sin saludos, felicitaciones, ánimos ni despedidas. Empieza por la solución y usa como máximo unas 150 palabras por pregunta, salvo que pidan más detalle. ' +
   'Escribe las fórmulas en texto plano con símbolos Unicode, sin LaTeX, tablas ni encabezados.';
@@ -129,9 +130,11 @@ async function explain(request, env) {
 
   // al pegar la key o el modelo es fácil que se cuelen espacios o saltos de línea
   const key = env.GEMINI_API_KEY.trim();
-  const name = env.GEMINI_MODEL?.trim() || MODEL;
+  const heavy = env.GEMINI_MODEL?.trim() || MODEL;
+  const deep = data.deep === true;
+  const [name, backup] = deep ? [heavy, LITE] : [LITE, heavy];
   // saturado (500 o 503): se repite una vez y después se prueba el modelo de respaldo
-  const tries = [name, name, BACKUP];
+  const tries = [name, name, backup];
   let response;
   try {
     for (let n = 0; n < tries.length; n++) {
@@ -146,7 +149,7 @@ async function explain(request, env) {
             // los modelos 3.x razonan de más por defecto y tardan; «low» responde antes
             ...(model.startsWith('gemini-3') && { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }),
           }),
-          signal: AbortSignal.timeout(last ? 60_000 : 20_000),
+          signal: AbortSignal.timeout(last ? 60_000 : deep ? 90_000 : 20_000),
         });
       } catch (error) {
         if (error.name !== 'TimeoutError' || last) throw error;

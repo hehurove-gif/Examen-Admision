@@ -29,14 +29,15 @@ function markdown(text){
 }
 async function ask(chat,text){
  chat.msgs.push({role:'user',text});chat.busy=true;chat.error='';chat.paint();
- try{chat.msgs.push({role:'model',text:(await api('/api/ai',{messages:chat.msgs})).text})}
+ try{chat.msgs.push({role:'model',text:(await api('/api/ai',{messages:chat.msgs,deep:chat.deep})).text})}
  catch(e){chat.retry=chat.msgs.pop().text;chat.error=e.message}
  chat.busy=false;chat.paint();
 }
 /* Botón que pide la explicación y luego permite seguir preguntando */
-function aiBox(label,make){
+/* deep: análisis de varias preguntas, usa primero el modelo pesado */
+function aiBox(label,make,deep){
  const prompt=make(),id=U.id+'|'+prompt,box=el('div',null,'ai');
- const chat=chats.get(id)||{msgs:[],busy:false,error:'',retry:''};chats.set(id,chat);
+ const chat=chats.get(id)||{msgs:[],busy:false,error:'',retry:''};chats.set(id,chat);chat.deep=!!deep;
  chat.paint=()=>{
   box.replaceChildren();
   chat.msgs.slice(1).forEach(m=>box.append(m.role==='user'?el('p',m.text,'mine'):markdown(m.text)));

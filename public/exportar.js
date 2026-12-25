@@ -88,7 +88,7 @@ function saveMd(text,name){
 function exporter(title,make,file){
  const box=el('div',null,'card'),msg=el('p','Descarga solo los datos, o copia el reporte con instrucciones para tu IA.'),row=el('div',null,'row'),ai=el('div');
  let mode='auditoria';
- const gemini=()=>ai.replaceChildren(aiBox('Explicar aquí con Gemini',()=>make(mode)));
+ const gemini=()=>ai.replaceChildren(aiBox('Explicar aquí con Gemini',()=>make(mode),true));
  const pick=select('Qué pedirle a la IA',mode,Object.entries(MODES).map(([k,v])=>[k,v[0]]),v=>{mode=v;gemini()});
  row.append(el('button','Descargar datos (.md)',null,()=>saveMd(make(null),file+'-'+new Date().toLocaleDateString('en-CA'))),el('button','Copiar con prompt para IA',null,async()=>{try{await navigator.clipboard.writeText(make(mode));msg.textContent='Copiado. Pégalo en tu IA.'}catch(e){msg.textContent='No se pudo copiar: usa «Descargar».'}}));
  box.append(el('strong',title),msg,pick,row,ai);gemini();return box;
