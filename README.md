@@ -34,3 +34,5 @@ Cada examen mezcla 30 % de preguntas fáciles, 50 % medias y 20 % difíciles (cu
 Al terminar un examen (o desde el historial) se puede hacer otra vuelta solo con las preguntas falladas, sin responder o marcadas como duda, tantas veces como queden pendientes, o repetir el examen completo. Las opciones se revuelven y el tiempo es proporcional (180 min por 140 preguntas). Cada vuelta se guarda en el historial y cuenta en los puntos débiles.
 
 La dificultad se muestra de 0 (verde, fácil) a 100 (rojo, difícil): fácil 0, media 50, difícil 100; en materias y subtemas es el promedio de sus preguntas fijas. Los iconos están en `public/iconos.js`.
+
+El botón de usuario abre **Cuenta** (`public/cuenta.js`): winrate por materia, tema y subtema, peores temas y repaso de preguntas, calculado con el historial guardado.
