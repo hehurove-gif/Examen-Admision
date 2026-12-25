@@ -143,7 +143,7 @@ function questionList(all){
 /* Atajos para no recorrer toda la página */
 function jumps(){
  const nav=el('nav',null,'jump');nav.setAttribute('aria-label','Secciones de la cuenta');
- [['materias','Materias'],['peores','Peor winrate']].forEach(([id,t])=>nav.append(el('button',t,null,()=>document.getElementById(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))));
+ [['progreso','Progreso'],['materias','Materias'],['peores','Peor winrate']].forEach(([id,t])=>nav.append(el('button',t,null,()=>document.getElementById(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))));
  nav.append(el('button','Preguntas',null,()=>see(null,'bad')));
  return nav;
 }
@@ -156,7 +156,7 @@ function account(){
  $.replaceChildren(top,el('h1','Cuenta de '+U.name),st,tiles(total,rows),
   el('button','Historial de exámenes ('+H.log.length+')','wide',()=>{history_();scrollTo(0,0)}));
  if(!rows.length){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
- $.append(jumps(),heading('materias','Estadísticas por materia'));
+ $.append(jumps(),heading('progreso','Progreso'),progress(),heading('materias','Estadísticas por materia'));
  const opt=el('label',null,'option'),box=el('input');box.type='checkbox';box.checked=acc.blank;
  box.onchange=()=>{acc.blank=box.checked;write(key('sinresponder'),acc.blank);account()};
  opt.append(box,el('span','Contar las no respondidas como errores en el winrate'));$.append(opt);

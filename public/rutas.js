@@ -18,6 +18,7 @@ function route(){
  picked=null;
  if(!U){history.replaceState(null,'','#/nombres');login();return}
  if(page==='cuenta')return account();
+ if(page==='formulario')return formulasView();
  if(page==='preguntas'){
   const p=new URLSearchParams(query),m=p.get('m');
   acc.filter=['bad','blank','good','doubt','all'].includes(p.get('f'))?p.get('f'):'bad';

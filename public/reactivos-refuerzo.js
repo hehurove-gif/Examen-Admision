@@ -41,3 +41,39 @@ for (const [m, lv, text] of [
     if (lv) MEDIA.add(hid(m + '|' + row[0]));
   });
 }
+
+// Los demás subtemas en los que hubo fallas
+for (const [m, text] of [
+['Comprensión lectora', `
+1.1.1.3|«Dormir bien mejora la memoria. Durante el sueño se fijan los recuerdos y, además, al día siguiente se presta más atención.» ¿Cuál es la idea principal?|Dormir bien mejora la memoria|Durante el sueño se fijan los recuerdos|Al día siguiente se presta más atención|Todas las personas duermen mal|La principal es la que las demás oraciones apoyan.
+1.1.1.3|«Los parques son necesarios en la ciudad: bajan la temperatura, absorben agua de lluvia y ofrecen espacios para convivir.» ¿Cuál es una idea secundaria?|Los parques absorben agua de lluvia|Los parques son necesarios en la ciudad|Las ciudades deben dejar de crecer|Todos los parques tienen un lago|Las secundarias son razones o ejemplos de la tesis.
+1.1.1.3|«Leer en voz alta ayuda a los niños. Amplía su vocabulario y mejora su pronunciación. Por eso conviene hacerlo a diario.» ¿Qué función cumple «Amplía su vocabulario»?|Es un argumento que apoya la tesis|Es la tesis del texto|Es la conclusión del texto|Es una opinión contraria|La tesis es que ayuda; el vocabulario es una de las razones.
+`],
+['Competencia escrita', `
+2.3.1.1|¿Qué oración usa bien las mayúsculas?|En marzo viajaremos a Oaxaca con la profesora López.|En Marzo viajaremos a Oaxaca con la profesora López.|En marzo viajaremos a oaxaca con la Profesora López.|En marzo Viajaremos a Oaxaca con la profesora lópez.|Meses y cargos comunes van en minúscula; lugares y apellidos, en mayúscula.
+2.3.1.1|¿Qué oración usa bien las mayúsculas?|El río Lerma cruza varios estados de México.|El Río lerma cruza varios Estados de México.|El río lerma cruza varios estados de méxico.|El Río Lerma cruza varios Estados de méxico.|El nombre genérico (río) va en minúscula y el nombre propio en mayúscula.
+2.3.1.1|¿Cuál está escrita correctamente?|Ana estudia en la Escuela Superior de Cómputo.|Ana estudia en la escuela superior de cómputo del IPN los Lunes.|Ana Estudia en la Escuela superior de cómputo.|ana estudia en la Escuela Superior de cómputo.|El nombre oficial de una institución lleva mayúsculas en sus palabras principales.
+2.3.1.3|¿Cuál palabra está bien escrita?|exhibición|exibición|exhivición|ecshibición|Exhibir lleva h intermedia y b.
+2.3.1.3|«Vamos ___ ver si ___ clase mañana.»|a; hay|ha; ay|a; ahí|ah; hay|«A ver» es preposición más verbo; «hay» viene de haber.
+2.3.1.3|¿Cuál oración usa el parónimo correcto?|El médico le prescribió reposo.|El médico le proscribió reposo.|La ley prescribe tirar basura en la calle.|Actitud y aptitud significan lo mismo.|Prescribir es recetar u ordenar; proscribir es prohibir.
+`],
+['Historia y entorno', `
+1.4.2|¿Qué documento llamó a levantarse en armas el 20 de noviembre de 1910?|Plan de San Luis|Plan de Ayala|Plan de Guadalupe|Plan de Ayutla|Madero lo lanzó contra Porfirio Díaz.
+1.4.2|¿Quién tomó el poder tras la Decena Trágica de 1913?|Victoriano Huerta|Venustiano Carranza|Álvaro Obregón|Francisco Villa|Huerta traicionó a Madero; contra él se proclamó el Plan de Guadalupe.
+1.4.2|¿Qué artículo de la Constitución de 1917 trata sobre la propiedad de las tierras y aguas?|El artículo 27|El artículo 3|El artículo 123|El artículo 130|El 3 es educación, el 123 trabajo y el 130 iglesias.
+`],
+['Matemáticas', `
+5.2.3|Deriva f(x) = 4x³ + 7x − 9.|12x² + 7|12x² + 7x|x⁴ + 7|12x³ + 7|Regla de la potencia; la derivada de una constante es 0.
+5.2.3|Si f(x) = 2x⁵ − x², ¿cuánto vale f′(1)?|8|1|10|12|f′(x) = 10x⁴ − 2x.
+5.2.3|La derivada de f(x) = 6√x es:|3/√x|6/√x|3√x|12√x|6·x^(1/2) se deriva como 3·x^(−1/2).
+6.2.3|Para integrar ∫ √(9 + x²) dx conviene:|x = 3 tan θ|x = 3 sen θ|x = 3 sec θ|x = 9 tan θ|Con a² + x² se usa la tangente y a = √9.
+6.2.3|Para integrar ∫ dx/√(x² − 25) conviene:|x = 5 sec θ|x = 5 sen θ|x = 5 tan θ|x = 25 sec θ|Con x² − a² se usa la secante.
+6.2.3|Si x = 4 sen θ, ¿en qué se convierte √(16 − x²)?|4 cos θ|4 sen θ|16 cos θ|4 tan θ|√(16 − 16 sen²θ) = 4 cos θ.
+`]]) {
+  text.trim().split('\n').forEach((line) => {
+    const [g, ...row] = line.split('|'), e = row.pop();
+    B[m].push(row); G[m].push(g);
+    EXP[hid(m + '|' + row[0])] = e;
+    MEDIA.add(hid(m + '|' + row[0]));
+  });
+}
