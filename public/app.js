@@ -36,8 +36,8 @@ function scale(){const e=el('div',null,'scale');e.append(el('span','Dificultad: 
 let U=null,S=null,H={q:{},log:[]},view='',sync='';
 const key=k=>'simipn:'+U.id+':'+k;
 const save=()=>write(key('examen'),S);
-async function api(path,body){
- const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+async function api(path,body,method='POST'){
+ const r=await fetch(path,body?{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
  const d=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(d.error||'Error '+r.status);
  return d;
@@ -241,10 +241,17 @@ function builder(){
   if(!n){info.textContent='Marca al menos un tema en las tarjetas.';return}
   const share=cfg.n/n,each=Number.isInteger(share)?share:'entre '+Math.floor(share)+' y '+Math.ceil(share);
   const avail=[...sel].reduce((s,k)=>{const [m,g]=k.split('|');return s+(endless(m,g)?MAXQ:bankOf(m,g).length)},0);
-  info.textContent=n+(n===1?' tema':' temas')+' · '+each+' preguntas por tema · '+Math.round(cfg.min*60/cfg.n)+' s por pregunta.'+(avail<cfg.n?' Solo hay '+avail+' preguntas en esos temas: el examen será de '+avail+'.':'');
+  info.textContent=n+(n===1?' tema':' temas')+' · '+(share<1?'alcanza para '+cfg.n+' de ellos · ':each+' preguntas por tema · ')+Math.round(cfg.min*60/cfg.n)+' s por pregunta.'+(avail<cfg.n?' Solo hay '+avail+' preguntas en esos temas: el examen será de '+avail+'.':'');
  };
  const row=el('div',null,'row');row.append(field('Preguntas','n',MAXQ,20),field('Minutos','min',300,26));
  box.append(el('h2','Arma tu examen'),row,info,btn);update();return {box,update};
+}
+/* Marca o desmarca los subtemas con preguntas de todas las materias */
+function markAll(){
+ const row=el('div',null,'row marks'),all=SUBJECTS.flatMap(m=>TEMARIO[m].flatMap(a=>a[1]).filter(([g])=>has(m,g)).map(([g])=>m+'|'+g));
+ const set=v=>{sel=new Set(v?all:[]);savePrefs();const y=scrollY;home();scrollTo(0,y)};
+ row.append(el('button','Marcar todas las materias',null,()=>set(true)),el('button','Desmarcar todas',null,()=>set(false)));
+ return row;
 }
 function home(){
  view='home';
@@ -255,7 +262,7 @@ function home(){
  SUBJECTS.forEach(m=>cards.append(card(m,b.update)));
  const st=el('p',sync);st.id='sync';
  const top=el('div',null,'top');top.append(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),userButton());
- $.replaceChildren(top,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),cards,b.box,st);
+ $.replaceChildren(top,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),markAll(),cards,b.box,st);
  if(notice){b.box.append(el('p',notice,'err'));notice=''}
 }
 /* Exportación en Markdown: la lee cualquier IA. No incluye el nombre del usuario. */
@@ -350,12 +357,35 @@ async function downloadPicked(logs,msg,btn){
  }
  msg.textContent=(logs.length===1?'Se descargó 1 archivo.':'Se descargaron '+logs.length+' archivos.')+' Si faltan, permite las descargas múltiples en tu navegador.';btn.disabled=false;
 }
+/* Primero se borra en el servidor; si falla, no se toca nada en el dispositivo */
+async function removeAttempts(uids){
+ const user=U,pkey=key('pendientes');
+ for(let i=0;i<uids.length;i+=90)await api('/api/attempts',{userId:user.id,uids:uids.slice(i,i+90)},'DELETE');
+ const gone=new Set(uids);
+ write(pkey,(read(pkey)||[]).filter(l=>!gone.has(l.uid)));
+ if(U!==user)return;
+ H.log=H.log.filter(l=>!gone.has(l.uid));rebuild();
+}
+/* Botón de borrar con segundo toque para confirmar */
+function deleteButton(text,uids,msg,after){
+ let armed=false;
+ const b=el('button',text(),'danger',async()=>{
+  const list=uids();
+  if(!armed){armed=true;b.textContent='Toca otra vez para borrar '+(list.length===1?'1 examen':list.length+' exámenes')+' (no se puede deshacer)';return}
+  b.disabled=true;
+  try{await removeAttempts(list);after()}
+  catch(e){msg.textContent='No se pudo borrar: '+e.message+'. Revisa tu conexión e inténtalo de nuevo.';msg.className='err';b.disabled=false;b.reset()}
+ });
+ b.reset=()=>{armed=false;b.textContent=text()};
+ return b;
+}
 function history_(){
  view='history';
  const list=el('div'),tools=el('div',null,'row'),msg=el('p'),logs=H.log.slice().reverse();
  const chosen=()=>logs.filter(l=>picked.has(l.uid));
  const down=el('button',null,null,()=>downloadPicked(chosen(),msg,down));
- const update=()=>{const n=chosen().length;down.textContent='Descargar seleccionados ('+n+')';down.disabled=!n};
+ const del=deleteButton(()=>'Borrar seleccionados ('+(picked?chosen().length:0)+')',()=>chosen().map(l=>l.uid),msg,()=>{picked=null;history_()});
+ const update=()=>{const n=chosen().length;down.textContent='Descargar seleccionados ('+n+')';down.disabled=del.disabled=!n;del.reset()};
  logs.forEach(l=>{
   const b=el(picked?'label':'button',null,'attempt',picked?null:()=>{detail(l);scrollTo(0,0)});
   if(picked){
@@ -368,16 +398,16 @@ function history_(){
  });
  if(picked){
   const all=v=>{picked=new Set(v?logs.map(l=>l.uid):[]);history_()};
-  tools.append(el('button','Todos',null,()=>all(true)),el('button','Ninguno',null,()=>all(false)),down,el('button','Cancelar',null,()=>{picked=null;history_()}));
+  tools.append(el('button','Todos',null,()=>all(true)),el('button','Ninguno',null,()=>all(false)),down,del,el('button','Cancelar',null,()=>{picked=null;history_()}));
   update();
- }else if(logs.length)tools.append(el('button','Seleccionar para descargar',null,()=>{picked=new Set();history_()}));
+ }else if(logs.length)tools.append(el('button','Seleccionar para descargar o borrar',null,()=>{picked=new Set();history_()}));
  const st=el('p',sync);st.id='sync';
  $.replaceChildren(el('button','← Cuenta',null,()=>{picked=null;account();scrollTo(0,0)}),el('h1','Historial de exámenes'),st,tools,msg,logs.length?list:el('p','Todavía no hay exámenes guardados.'));
 }
 function detail(l){
  view='detail';
- const rows=l.r.map(restore);
- $.replaceChildren(el('button','← Historial',null,()=>{history_();scrollTo(0,0)}),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),rounds(l.name,rows,rows,l.x<l.total?'Repetir las respondidas':'Repetir este examen'),...review(rows));
+ const rows=l.r.map(restore),msg=el('p');
+ $.replaceChildren(el('button','← Historial',null,()=>{history_();scrollTo(0,0)}),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),rounds(l.name,rows,rows,l.x<l.total?'Repetir las respondidas':'Repetir este examen'),deleteButton(()=>'Borrar este examen',()=>[l.uid],msg,()=>{history_();scrollTo(0,0)}),msg,...review(rows));
 }
 function draw(){
  if(view)return;

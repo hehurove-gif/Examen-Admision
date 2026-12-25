@@ -36,3 +36,5 @@ Al terminar un examen (o desde el historial) se puede hacer otra vuelta solo con
 La dificultad se muestra de 0 (verde, fácil) a 100 (rojo, difícil): fácil 0, media 50, difícil 100; en materias y subtemas es el promedio de sus preguntas fijas. Los iconos están en `public/iconos.js`.
 
 El botón de usuario abre **Cuenta** (`public/cuenta.js`): winrate por materia, tema y subtema, peores temas y repaso de preguntas, calculado con el historial guardado.
+
+Desde el historial se pueden borrar exámenes (uno o varios). Las no respondidas se cuentan aparte y, por defecto, no bajan el winrate de **Cuenta**.

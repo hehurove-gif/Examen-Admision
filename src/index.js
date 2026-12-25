@@ -79,6 +79,18 @@ async function listAttempts(url, env) {
   });
 }
 
+// Borra intentos de un usuario; D1 admite hasta 100 parámetros por consulta
+async function deleteAttempts(request, env) {
+  const data = await body(request);
+  const uids = data?.uids;
+  const valid = Number.isInteger(data?.userId) && Array.isArray(uids) && uids.length > 0 && uids.length <= 90 &&
+    uids.every((x) => typeof x === 'string' && x.length <= 60);
+  if (!valid) return fail('Borrado no válido.');
+  const marks = uids.map(() => '?').join(',');
+  await env.DB.prepare(`DELETE FROM attempts WHERE user_id = ? AND uid IN (${marks})`).bind(data.userId, ...uids).run();
+  return json({ ok: true });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -91,6 +103,7 @@ export default {
       if (route === 'POST /api/users') return await createUser(request, env);
       if (route === 'GET /api/attempts') return await listAttempts(url, env);
       if (route === 'POST /api/attempts') return await saveAttempt(request, env);
+      if (route === 'DELETE /api/attempts') return await deleteAttempts(request, env);
       return fail('No encontrado.', 404);
     } catch (error) {
       console.error(error);
