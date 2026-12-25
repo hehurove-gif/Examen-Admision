@@ -63,7 +63,7 @@ async function load(){
   const pending=(read(key('pendientes'))||[]).filter(p=>!attempts.some(a=>a.uid===p.uid));
   H.log=[...attempts,...pending];rebuild();
   if(!pending.length)status('Registro guardado.');
-  if(view==='home')home();else if(view==='history')history_();
+  if(view==='home')home();else if(view==='history')history_();else if(view==='account')account();
  }catch(e){status('No se pudo leer el historial: '+e.message)}
 }
 async function login(){
@@ -189,10 +189,6 @@ function rounds(name,rows,full,fullLabel){
 }
 const left=()=>Math.max(0,S.end-Date.now());
 function clock(){const s=Math.ceil(left()/1000);return [s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
-function weakness(){
- const by={};H.log.forEach(l=>l.r.forEach(a=>{const k=a.m+' · '+label(a.m,a.g),b=by[k]||(by[k]=[0,0,a.m,label(a.m,a.g)]);b[0]+=a.ok;b[1]++}));
- return Object.entries(by).map(([k,[ok,v,m,t]])=>({k,m,t,ok,v,p:ok/v})).filter(x=>x.p<0.8).sort((a,b)=>a.p-b.p||b.v-a.v);
-}
 function clamp(v,max,def){v=Math.round(Number(v));return v>=1?Math.min(v,max):def}
 /* Casilla que refleja y cambia un grupo de subtemas; queda a medias si solo hay algunos */
 function groupBox(keys,set){
@@ -252,21 +248,15 @@ function builder(){
 }
 function home(){
  view='home';
- const who=el('div',null,'row who');who.append(el('strong',U.name),el('button','Cambiar de nombre',null,()=>{write('simipn:usuario',null);login()}));
  const row=el('div',null,'actions');
  if(S&&!S.done)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
- row.append(el('button','Historial de exámenes ('+H.log.length+')',null,()=>{history_();scrollTo(0,0)}),el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)));
+ row.append(el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)));
  const b=builder(),cards=el('div',null,'cards');
  SUBJECTS.forEach(m=>cards.append(card(m,b.update)));
  const st=el('p',sync);st.id='sync';
- $.replaceChildren(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),who,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),cards,b.box,el('h2','Tus puntos débiles'),st);
+ const top=el('div',null,'top');top.append(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),userButton());
+ $.replaceChildren(top,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),cards,b.box,st);
  if(notice){b.box.append(el('p',notice,'err'));notice=''}
- const w=weakness(),seen=H.log.reduce((s,l)=>s+l.r.length,0);
- if(!seen){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
- $.append(el('p','Has respondido '+seen+' preguntas. Con pocos intentos por tema, toma el porcentaje como pista.'));
- $.append(exporter('Analizar todo mi historial con una IA',historyReport,'historial'));
- if(w.length)$.append(table([['Tema','Aciertos','%'],...w.map(x=>[subject(x.m,x.t),x.ok+' / '+x.v,Math.round(100*x.p)+' %'])]));
- else $.append(el('p','Ningún tema por debajo de 80 % en lo que has respondido.'));
 }
 /* Exportación en Markdown: la lee cualquier IA. No incluye el nombre del usuario. */
 const PROMPT='Soy aspirante al IPN (área de Ingeniería y Ciencias Físico Matemáticas; mi meta es ESCOM). Estos son resultados de un simulador de práctica con preguntas no oficiales, que pueden tener errores. Analízalos: 1) resuelve cada pregunta fallada y avísame si la respuesta marcada como correcta está mal; 2) explica mi error probable; 3) agrupa mis puntos débiles y dime en qué orden estudiarlos; 4) hazme 5 preguntas nuevas, más difíciles, sobre lo más débil, sin darme las respuestas hasta que conteste. Las marcadas como duda son temas que no domino aunque haya acertado: explícamelos desde cero.';
@@ -382,7 +372,7 @@ function history_(){
   update();
  }else if(logs.length)tools.append(el('button','Seleccionar para descargar',null,()=>{picked=new Set();history_()}));
  const st=el('p',sync);st.id='sync';
- $.replaceChildren(el('button','← Inicio',null,()=>{picked=null;home();scrollTo(0,0)}),el('h1','Historial de exámenes'),st,tools,msg,logs.length?list:el('p','Todavía no hay exámenes guardados.'));
+ $.replaceChildren(el('button','← Cuenta',null,()=>{picked=null;account();scrollTo(0,0)}),el('h1','Historial de exámenes'),st,tools,msg,logs.length?list:el('p','Todavía no hay exámenes guardados.'));
 }
 function detail(l){
  view='detail';
@@ -418,7 +408,7 @@ function result(){
  record(true);
  const rows=S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0}));
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0,q.m,label(q.m,q.g)]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(rows));
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Ver mis estadísticas',null,()=>{account();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(rows));
 }
 setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
 const last=read('simipn:usuario');

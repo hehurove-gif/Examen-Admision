@@ -85,3 +85,22 @@ label.attempt{border:1px solid var(--line);border-radius:10px;padding:8px 12px;b
 .card>h2:first-child{margin-top:0}
 .tag{border-radius:10px}
 .review .meta .with-icon{flex:1 1 220px}
+
+/* Cuenta */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.user{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;max-width:96px;border:0;background:none;padding:4px}
+.user svg{width:40px;height:40px}.user span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.tile{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile strong{font-size:1.6rem;line-height:1.2}.tile.good strong{color:var(--good)}.tile.bad strong{color:var(--bad)}
+.wide{display:block;width:100%;margin:12px 0}
+.none{color:var(--muted)}
+.link{border:0;background:none;padding:2px 0;border-radius:4px;color:var(--ac);text-align:left;text-decoration:underline}
+.area-head .name{padding:10px 0;font-weight:600}
+.stat-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:flex-end;padding:6px 0}
+.stat-row>:first-child{flex:1 1 150px;min-width:0;margin-right:auto}
+.pick{display:flex;flex-direction:column;flex:1;min-width:140px;font-size:.85em}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+details.review summary{cursor:pointer;list-style:none}details.review summary::-webkit-details-marker{display:none}
+#preguntas{scroll-margin-top:12px}
+.area-head span.diff,.area-head span.none{flex:none}
