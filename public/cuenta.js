@@ -36,7 +36,7 @@ function rate(s){const e=el('span',s?pct(s)+' %':'—',s?'diff':'none');if(s)e.s
 const tally=s=>el('small',s?s.ok+' bien · '+(s.v-s.ok)+(acc.blank?' sin acertar':' mal'):'sin intentos');
 const inScope=(a,s)=>!s||a.m===s.m&&(!s.area||areaOf(a.m,a.g)===s.area)&&(!s.g||code(a.m,a.g)===s.g);
 const scopeName=s=>!s?'Todas las materias':[s.m,s.g?label(s.m,s.g):s.area].filter(Boolean).join(' · ');
-function see(scope){acc.scope=scope;acc.filter='all';acc.shown=20;account();document.getElementById('preguntas').scrollIntoView()}
+function see(scope){acc.scope=scope;acc.filter='all';acc.shown=20;account();document.getElementById('preguntas').scrollIntoView({block:'start'})}
 const link=(text,scope)=>el('button',text,'link',()=>see(scope));
 
 function tiles(total,rows){
@@ -113,13 +113,13 @@ function questionList(all){
  const draw=()=>{
   const mine=all.filter(x=>inScope(x.a,acc.scope));
   const groups={bad:['Mal',x=>!x.a.ok&&!blank(x.a)],blank:['No respondidas',x=>blank(x.a)],good:['Bien',x=>x.a.ok],doubt:['Con duda',x=>x.a.d],all:['Todas',()=>true]};
-  const tabs=el('div',null,'row');
+  const tabs=el('div',null,'tabs');
   for(const [k,[n,f]] of Object.entries(groups)){
-   const b=el('button',n+' ('+mine.filter(f).length+')',acc.filter===k?'primary':null,()=>{acc.filter=k;acc.shown=20;draw()});
+   const b=el('button',n+' ('+mine.filter(f).length+')',acc.filter===k?'primary':null,()=>{acc.filter=k;acc.shown=20;draw();box.querySelector('[aria-pressed=true]').focus({preventScroll:true})});
    b.setAttribute('aria-pressed',acc.filter===k);tabs.append(b);
   }
-  const where=el('div',null,'row');where.append(el('strong',scopeName(acc.scope)));
-  if(acc.scope)where.append(el('button','Quitar filtro',null,()=>{acc.scope=null;draw()}));
+  const where=el('div',null,'scope');where.append(el('strong',scopeName(acc.scope)));
+  if(acc.scope)where.append(el('button','✕ Quitar filtro','clear',()=>{acc.scope=null;draw()}));
   const list=mine.filter(groups[acc.filter][1]);
   box.replaceChildren(where,tabs,el('p','Cuenta tu último intento de cada pregunta. Toca una para ver la respuesta.'),...list.slice(0,acc.shown).map(questionCard));
   if(!list.length)box.append(el('p','No hay preguntas en este filtro.'));
@@ -127,6 +127,13 @@ function questionList(all){
  };
  draw();return box;
 }
+/* Atajos para no recorrer toda la página */
+function jumps(){
+ const nav=el('nav',null,'jump');nav.setAttribute('aria-label','Secciones de la cuenta');
+ [['materias','Materias'],['peores','Peor winrate'],['preguntas','Preguntas']].forEach(([id,t])=>nav.append(el('button',t,null,()=>document.getElementById(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))));
+ return nav;
+}
+const heading=(id,text)=>{const h=el('h2',text,'anchor');h.id=id;return h};
 function account(){
  view='account';acc.blank=read(key('sinresponder'))===true;
  const {by,total}=stats(),rows=questions(),st=el('p',sync);st.id='sync';
@@ -135,12 +142,13 @@ function account(){
  $.replaceChildren(top,el('h1','Cuenta de '+U.name),st,tiles(total,rows),
   el('button','Historial de exámenes ('+H.log.length+')','wide',()=>{history_();scrollTo(0,0)}));
  if(!rows.length){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
+ $.append(jumps(),heading('materias','Estadísticas por materia'));
  const opt=el('label',null,'option'),box=el('input');box.type='checkbox';box.checked=acc.blank;
  box.onchange=()=>{acc.blank=box.checked;write(key('sinresponder'),acc.blank);account()};
  opt.append(box,el('span','Contar las no respondidas como errores en el winrate'));$.append(opt);
  const cards=el('div',null,'cards');SUBJECTS.forEach(m=>cards.append(statCard(m,by)));
- $.append(el('h2','Estadísticas por materia'),cards,
-  el('h2','Temas con peor winrate'),el('p','Con pocos intentos, toma el porcentaje como pista.'),ranking(by),
-  el('h2','Tus preguntas'),questionList(rows),
+ $.append(cards,
+  heading('peores','Temas con peor winrate'),el('p','Con pocos intentos, toma el porcentaje como pista.'),ranking(by),
+  el('h2','Tus preguntas','anchor'),questionList(rows),
   exporter('Analizar todo mi historial con una IA',historyReport,'historial'));
 }

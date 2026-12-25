@@ -108,3 +108,15 @@ details.review summary{cursor:pointer;list-style:none}details.review summary::-w
 .option{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}.option input{flex:none;width:20px;height:20px;accent-color:var(--ac)}
 .danger{border-color:var(--bad);color:var(--bad)}
 @media (hover:hover){button.danger:not(:disabled):hover{border-color:var(--bad)}}
+
+/* Filtros de «Tus preguntas» y atajos de Cuenta */
+:root{--warn:#8a4300;--warn-bg:#fff0d9}
+@media (prefers-color-scheme:dark){:root{--warn:#ffcf70;--warn-bg:#3a2a0c}}
+.scope{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.clear{border-color:var(--warn);background:var(--warn-bg);color:var(--warn);font-weight:600}
+@media (hover:hover){button.clear:hover{border-color:var(--warn);filter:brightness(1.08)}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{flex:1 0 auto;white-space:nowrap}
+.jump{display:flex;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.jump button{flex:1 0 auto;padding:8px 6px;white-space:nowrap}
+.anchor{scroll-margin-top:68px}
+#preguntas{scroll-margin-top:68px}

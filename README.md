@@ -38,3 +38,5 @@ La dificultad se muestra de 0 (verde, fácil) a 100 (rojo, difícil): fácil 0, 
 El botón de usuario abre **Cuenta** (`public/cuenta.js`): winrate por materia, tema y subtema, peores temas y repaso de preguntas, calculado con el historial guardado.
 
 Desde el historial se pueden borrar exámenes (uno o varios). Las no respondidas se cuentan aparte y, por defecto, no bajan el winrate de **Cuenta**.
+
+Pruebas de CSS (encimados, desbordes, botones chicos y contraste, de 320 a 1280 px): `python3 tests/css_test.py`.
