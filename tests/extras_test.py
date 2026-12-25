@@ -31,6 +31,20 @@ def main():
             r: [{k: q.m + '|' + q.t, m: q.m, g: q.g, ok: 0, resp: q.o[1], c: q.c, o: q.o, why: 'formula', s: 40}]}]));
         }''')
         page.evaluate('navigator.serviceWorker.ready.then(() => 1)')
+        # las explicaciones de Gemini siguen ahí al recargar, sin volver a pedirlas
+        calls = []
+        page.route('**/api/ai', lambda r: (calls.append(1), r.fulfill(json={'text': 'Explicación guardada'})))
+        page.route('**/api/users', lambda r: r.abort())
+        def detail():
+            page.goto(url); page.reload(); page.click('.user'); page.click('text=Historial de exámenes')
+            page.locator('.attempt').first.click()
+            page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
+        detail(); page.click('text=Explícame esta pregunta'); page.wait_for_selector('text=Explicación guardada')
+        page.locator('text=Leí mal').click()  # marcar la causa no debe perder la conversación
+        detail(); page.wait_for_selector('text=Explicación guardada')
+        assert len(calls) == 1
+        page.locator('text=No me sabía la fórmula').click()  # el formulario se prueba después
+        print('ok explicaciones guardadas'); page.goto(url)
         context.set_offline(True); page.reload()
         page.click('text=Repaso de hoy · 1 pregunta'); assert page.locator('.op').count() == 4
         print('ok repaso sin conexión')

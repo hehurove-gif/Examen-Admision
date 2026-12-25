@@ -47,6 +47,8 @@ Pruebas de CSS (encimados, desbordes, botones chicos y contraste, de 320 a 1280 
 Pruebas de navegación (Atrás, Adelante y recargar): `python3 tests/nav_test.py`. Las pantallas y sus direcciones están en `public/rutas.js`.
 
 ## Explicaciones con Gemini
+
+Las conversaciones se guardan en el navegador (las 100 más recientes), no en la base de datos.
 En el resultado, el historial y «Tus preguntas» se puede pedir la explicación dentro de la página y seguir preguntando. Necesita una API key:
 
 - **Cloudflare:** Workers & Pages → examen-admision → Settings → Variables and Secrets → Add → tipo **Secret**, nombre `GEMINI_API_KEY`.

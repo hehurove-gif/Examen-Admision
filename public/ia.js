@@ -27,17 +27,26 @@ function markdown(text){
  });
  return out;
 }
+/* Las conversaciones se guardan en este dispositivo (las 100 más recientes) */
+const savedChats=()=>read(key('gemini'))||[];
+/* marcar la causa del error o reportar no cambia la conversación que le toca */
+const chatKey=prompt=>hid(prompt.split('\n').filter(l=>!/^(\*\*Causa de mi error|- error_cause|- reported)/.test(l)).join('\n'));
+function remember(chat){
+ write(chat.store,[[chat.hash,chat.msgs],...(read(chat.store)||[]).filter(x=>x[0]!==chat.hash)].slice(0,100));
+}
 async function ask(chat,text){
  chat.msgs.push({role:'user',text});chat.busy=true;chat.error='';chat.paint();
- try{chat.msgs.push({role:'model',text:(await api('/api/ai',{messages:chat.msgs,deep:chat.deep})).text})}
+ try{chat.msgs.push({role:'model',text:(await api('/api/ai',{messages:chat.msgs,deep:chat.deep})).text});remember(chat)}
  catch(e){chat.retry=chat.msgs.pop().text;chat.error=e.message}
  chat.busy=false;chat.paint();
 }
 /* Botón que pide la explicación y luego permite seguir preguntando */
 /* deep: análisis de varias preguntas, usa primero el modelo pesado */
 function aiBox(label,make,deep){
- const prompt=make(),id=U.id+'|'+prompt,box=el('div',null,'ai');
- const chat=chats.get(id)||{msgs:[],busy:false,error:'',retry:''};chats.set(id,chat);chat.deep=!!deep;
+ const prompt=make(),box=el('div',null,'ai');
+ const hash=chatKey(prompt),stored=savedChats().find(x=>x[0]===hash);
+ const chat=chats.get(U.id+'|'+hash)||{msgs:stored?stored[1]:[],busy:false,error:'',retry:''};chats.set(U.id+'|'+hash,chat);
+ chat.deep=!!deep;chat.hash=hash;chat.store=key('gemini');
  chat.paint=()=>{
   box.replaceChildren();
   chat.msgs.slice(1).forEach(m=>box.append(m.role==='user'?el('p',m.text,'mine'):markdown(m.text)));
