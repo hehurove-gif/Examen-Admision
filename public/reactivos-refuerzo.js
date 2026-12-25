@@ -77,3 +77,97 @@ for (const [m, text] of [
     MEDIA.add(hid(m + '|' + row[0]));
   });
 }
+
+// Matemáticas: al menos tres preguntas por subtema sin generador
+for (const [m, text] of [['Matemáticas', `
+1.1.2|¿Qué término sigue en Z1, X3, V5, T7, …?|R9|S9|R8|Q9|Las letras retroceden de dos en dos y los números son impares.
+1.1.3|¿Qué expresión genera 5, 8, 11, 14, …, con n = 1, 2, 3, …?|3n + 2|5n|n + 3|3n + 5|La diferencia es 3 y con n = 1 debe dar 5.
+1.2.1|Una fila de triángulos se arma con palillos: 1 usa 3, 2 usan 5 y 3 usan 7. ¿Cuántos palillos usan 20 triángulos?|41|60|40|43|El término general es 2n + 1.
+1.2.1|La figura 1 tiene 1 punto, la 2 tiene 4 y la 3 tiene 9, formando cuadrados. ¿Cuántos puntos tiene la figura 12?|144|24|121|156|La figura n tiene n² puntos.
+1.2.2|¿Cuántos ejes de simetría tiene un triángulo equilátero?|3|1|2|6|Cada eje va de un vértice al punto medio del lado opuesto.
+1.2.2|Al reflejar el punto (3, −2) respecto al eje y se obtiene:|(−3, −2)|(3, 2)|(−3, 2)|(−2, 3)|Reflejar en el eje y cambia el signo de x.
+1.2.3|Al cortar un cilindro con un plano paralelo a sus bases se obtiene:|un círculo|un rectángulo|un triángulo|una parábola|El corte paralelo a la base repite su forma.
+1.2.3|¿Cuántas aristas tiene una pirámide de base cuadrada?|8|5|12|6|4 en la base y 4 que van al vértice.
+1.3.1|¿Cuál es el volumen de una caja de 2 m × 50 cm × 40 cm?|0.4 m³|4000 m³|4 m³|0.04 m³|2 · 0.5 · 0.4 = 0.4 m³.
+1.3.1|Un terreno cuadrado tiene 36 m² de área. ¿Cuál es su perímetro?|24 m|36 m|6 m|12 m|El lado mide 6 m y el perímetro es 4 · 6.
+1.4.1|De 40 alumnos, 14 prefieren futbol. ¿Qué porcentaje representa?|35 %|14 %|28 %|40 %|14/40 = 0.35.
+1.4.1|Las temperaturas de cuatro días son 18, 22, 25 y 19 °C. ¿Cuál es el rango?|7 °C|21 °C|25 °C|1 °C|Rango = máximo − mínimo = 25 − 18.
+2.1.1|La igualdad a(b + c) = ab + ac corresponde a la propiedad:|distributiva|asociativa|conmutativa|del elemento neutro|El factor se reparte entre los sumandos.
+2.1.1|¿Cuál es el inverso multiplicativo de −3/5?|−5/3|5/3|3/5|0|El producto de un número por su inverso es 1.
+2.2.1|«El cuadrado de la suma de dos números» se escribe:|(x + y)²|x² + y²|2(x + y)|x + y²|Primero se suma y después se eleva al cuadrado.
+2.2.1|La edad de Luis es el triple de la de Ana menos 4 años. Si Ana tiene x años, Luis tiene:|3x − 4|3(x − 4)|x/3 − 4|4 − 3x|Triple de x y luego se restan 4.
+2.3.1|Si f(x) = x² − 2x, ¿cuánto vale f(−3)?|15|3|−15|9|(−3)² − 2(−3) = 9 + 6.
+2.3.2|Si a = b y b = c, entonces a = c. Esta es la propiedad:|transitiva|reflexiva|simétrica|distributiva|La igualdad se transmite a través de b.
+2.3.2|Para despejar x en x/4 = 7 se deben:|multiplicar ambos lados por 4|dividir ambos lados entre 4|sumar 4 a ambos lados|restar 7 a ambos lados|Se aplica la operación inversa de dividir.
+2.4.1|¿Hacia dónde abre la parábola y = −2x² + 3x + 1?|hacia abajo|hacia arriba|hacia la derecha|hacia la izquierda|El coeficiente de x² es negativo.
+2.4.1|¿Dónde corta al eje y la gráfica de f(x) = x² − 5x + 6?|(0, 6)|(6, 0)|(0, 2)|(0, −5)|Se evalúa en x = 0.
+3.1.1|La semirrecta que divide un ángulo en dos ángulos iguales se llama:|bisectriz|mediatriz|mediana|altura|La mediatriz parte segmentos; la bisectriz, ángulos.
+3.1.1|El segmento que une un vértice de un triángulo con el punto medio del lado opuesto es la:|mediana|altura|bisectriz|mediatriz|La altura es perpendicular; la mediana llega al punto medio.
+3.2.1|¿Cuánto mide el suplemento de un ángulo de 115°?|65°|245°|25°|75°|Los suplementarios suman 180°.
+3.2.1|Dos ángulos opuestos por el vértice miden 2x + 10 y 70°. ¿Cuánto vale x?|30|40|50|60|Son iguales: 2x + 10 = 70.
+3.2.2|En un triángulo dos ángulos miden 48° y 67°. ¿Cuánto mide el tercero?|65°|75°|115°|55°|Los tres suman 180°.
+3.2.3|¿Cuánto suman los ángulos interiores de un pentágono?|540°|360°|720°|450°|(n − 2) · 180° con n = 5.
+3.2.3|¿Cuántas diagonales tiene un hexágono?|9|6|12|18|n(n − 3)/2 con n = 6.
+3.2.4|Un ángulo inscrito abarca un arco de 100°. ¿Cuánto mide el ángulo?|50°|100°|200°|80°|El ángulo inscrito es la mitad del arco.
+3.3.1|¿Cuál es el periodo de y = cos(x/2)?|4π|π|2π|π/2|Periodo = 2π / (1/2).
+3.3.1|¿Cuál es el rango de y = 2 sen x + 1?|[−1, 3]|[−2, 2]|[0, 3]|[−3, 1]|El seno va de −1 a 1; se multiplica por 2 y se suma 1.
+3.3.2|La expresión sec²θ − tan²θ es igual a:|1|0|cos²θ|sen²θ|Como 1 + tan²θ = sec²θ, la diferencia es 1.
+3.3.3|En un triángulo rectángulo, el cateto opuesto a θ mide 5 y la hipotenusa 13. ¿Cuánto vale tan θ?|5/12|5/13|12/13|12/5|El cateto adyacente es √(169 − 25) = 12.
+4.2.1|¿Cuál es la ecuación de la circunferencia con centro (−1, 4) y radio 3?|(x + 1)² + (y − 4)² = 9|(x − 1)² + (y + 4)² = 9|(x + 1)² + (y − 4)² = 3|(x − 1)² + (y − 4)² = 9|(x − h)² + (y − k)² = r².
+4.2.2|¿Cuál es la directriz de la parábola y² = 8x?|x = −2|x = 2|y = −2|x = −8|4p = 8, así que p = 2 y la directriz es x = −p.
+4.2.3|¿Cuál es la longitud del eje mayor de x²/16 + y²/49 = 1?|14|7|8|49|El mayor denominador es a² = 49 y el eje mide 2a.
+4.2.4|¿Cuáles son los vértices de x²/16 − y²/9 = 1?|(±4, 0)|(0, ±4)|(±3, 0)|(±5, 0)|Con el término positivo en x, los vértices son (±a, 0).
+4.2.4|¿Cuál es la distancia del centro a cada foco en x²/9 − y²/16 = 1?|5|√7|7|25|En la hipérbola c² = a² + b² = 25.
+4.3.1|El punto cartesiano (1, 1) en coordenadas polares es:|(√2, 45°)|(2, 45°)|(√2, 90°)|(1, 45°)|r = √(1 + 1) y tan θ = 1.
+4.3.1|En coordenadas polares, la ecuación r = 4 representa:|una circunferencia de radio 4|una recta horizontal y = 4|una recta que forma 4 rad|una parábola con foco en 4|Todos los puntos están a 4 unidades del polo.
+5.1.1|¿Cuál es el dominio de f(x) = 1/(x² − 9)?|todos los reales menos ±3|todos los reales menos 9|x > 3|todos los reales|El denominador no puede ser cero.
+5.1.1|¿Cuál es el rango de f(x) = x² + 2?|y ≥ 2|y ≥ 0|todos los reales|y ≤ 2|x² nunca es negativo.
+5.1.3|Para que exista lím (x→a) f(x) se necesita que:|los límites laterales existan y sean iguales|f(a) esté definida|f sea positiva cerca de a|f(a) sea igual a cero|El límite no depende del valor en a.
+5.1.3|Si al acercarse a 2 por la izquierda f(x) tiende a 3 y por la derecha a 5, el límite en 2:|no existe|vale 3|vale 5|vale 4|Los límites laterales son distintos.
+5.1.4|Calcula lím (x→2) (x² + x − 6)/(x − 2).|5|0|4|no existe|Se factoriza (x − 2)(x + 3) y se evalúa x + 3.
+5.1.5|Calcula lím (x→∞) (5x + 1)/(x² + 3).|0|5|1/3|∞|El denominador tiene mayor grado.
+5.1.5|Calcula lím (x→∞) (4x³ − x)/(2x³ + 7).|2|0|4|−1/7|Con grados iguales se dividen los coeficientes principales.
+5.1.6|La función f(x) = 1/(x − 5) es discontinua en:|x = 5|x = −5|x = 0|ningún punto|En x = 5 no está definida.
+5.1.6|Sea f(x) = kx + 1 si x < 2, y f(x) = 7 si x ≥ 2. ¿Qué k la hace continua?|3|4|7|2|Se necesita 2k + 1 = 7.
+5.2.1|La derivada f′(a) también es igual a:|lím (x→a) (f(x) − f(a))/(x − a)|lím (x→a) (f(x) + f(a))/(x + a)|(f(a) − f(0))/a|lím (x→a) f(x)/(x − a)|Es el límite de la pendiente de la secante.
+5.2.1|La derivada de una función en un punto representa:|la razón de cambio instantánea|el área bajo su curva|su valor promedio|su razón de cambio total|Es el límite de la razón de cambio promedio.
+5.2.2|¿Cuál es la ecuación de la tangente a y = x² en (1, 1)?|y = 2x − 1|y = 2x + 1|y = x|y = 2x|La pendiente es 2 y pasa por (1, 1).
+5.2.2|Si la recta tangente a f en x = a es horizontal, entonces:|f′(a) = 0|f(a) = 0|f′(a) no existe|f′(a) = 1|La pendiente de una recta horizontal es cero.
+6.1.1|¿Cuál es una antiderivada de f(x) = cos x?|sen x|−sen x|−cos x|cos²x/2|La derivada de sen x es cos x.
+6.1.1|¿Cuál de estas es una antiderivada de f(x) = 3x²?|x³ + 5|6x|x³/3|3x³|Al derivar x³ + 5 queda 3x².
+6.1.2|Si F′(x) = 4 y F(0) = −1, entonces F(x) es:|4x − 1|4x + 1|4x|−x + 4|F(x) = 4x + C y C = −1.
+6.1.2|¿Por qué se agrega C al calcular una integral indefinida?|las constantes tienen derivada cero|porque el área puede ser negativa|porque la función no es continua|para que la integral valga cero|Hay una familia de antiderivadas que difieren en una constante.
+6.2.1|Calcula ∫ (2x)/(x² + 1) dx.|ln(x² + 1) + C|x²/(x³/3 + x) + C|arctan x + C|2 ln x + C|Con u = x² + 1, du = 2x dx.
+6.2.2|Calcula ∫ ln x dx, con x > 0.|x ln x − x + C|1/x + C|x ln x + C|(ln x)²/2 + C|Por partes con u = ln x y dv = dx.
+6.2.4|¿Cómo se descompone 5/((x + 2)(x − 3))?|1/(x − 3) − 1/(x + 2)|1/(x + 2) − 1/(x − 3)|5/(x − 3) − 5/(x + 2)|2/(x + 2) + 3/(x − 3)|Al sumar la primera opción el numerador queda 5.
+6.2.4|Calcula ∫ dx/(x(x + 1)), con x > 0.|ln x − ln(x + 1) + C|ln x + ln(x + 1) + C|ln(x² + x) + C|1/x − 1/(x + 1) + C|1/(x(x + 1)) = 1/x − 1/(x + 1).
+6.3.1|Calcula la integral definida de 3x² desde 1 hasta 2.|7|8|9|3|x³ evaluada: 8 − 1.
+6.3.1|Si F(x) = ∫ de 0 a x de (t² + 1) dt, entonces F′(x) es:|x² + 1|2x|x³/3 + x|x²|El teorema fundamental: la derivada devuelve el integrando.
+6.3.2|¿Cuál es el área bajo y = 2x entre x = 1 y x = 4?|15|16|6|30|x² evaluada: 16 − 1.
+6.3.3|¿Cuál es la longitud de la recta y = x entre x = 0 y x = 3?|3√2|3|6|9/2|√(1 + 1) · 3.
+6.3.3|La longitud de arco de y = x²/2 entre 0 y 1 se plantea como la integral de 0 a 1 de:|√(1 + x²) dx|√(1 + x⁴/4) dx|(1 + x) dx|√(x²) dx|f′(x) = x, se usa √(1 + [f′(x)]²).
+7.1.1|Si A = {1,2,3} y B = {3,4}, ¿cuál es A ∪ B?|{1,2,3,4}|{3}|{1,2,4}|{1,2,3,3,4}|La unión reúne todos sin repetir.
+7.1.1|De 30 alumnos, 18 estudian inglés, 12 francés y 5 ambos. ¿Cuántos no estudian ninguno?|5|0|10|7|Estudian alguno 18 + 12 − 5 = 25.
+7.1.3|¿Cuántos resultados tiene lanzar un dado y una moneda?|12|8|6|36|6 · 2.
+7.1.3|¿Cuál es el espacio muestral al lanzar dos monedas? (A = águila, S = sol)|{AA, AS, SA, SS}|{AA, AS, SS}|{A, S}|{AA, SS}|AS y SA son resultados distintos.
+7.1.5|¿Cuál de estos es un evento seguro al lanzar un dado de seis caras?|obtener un número menor que 7|obtener un número par|obtener un 6|obtener un número mayor que 6|Ocurre con cualquier resultado.
+7.1.5|Dos eventos que no pueden ocurrir al mismo tiempo se llaman:|mutuamente excluyentes|independientes|complementarios seguros|equiprobables|Su intersección es vacía.
+7.1.7|Se lanzan una moneda y un dado. ¿Cuál es la probabilidad de águila y 6?|1/12|1/8|2/3|1/6|Son independientes: 1/2 · 1/6.
+7.1.7|Si A y B son independientes, P(A) = 0.5 y P(B) = 0.4, ¿cuánto vale P(A ∩ B)?|0.2|0.9|0.1|0.7|Se multiplican las probabilidades.
+7.2.1|En una tabla, una clase tiene frecuencia 12 de un total de 48 datos. Su frecuencia relativa es:|0.25|0.12|4|0.48|12/48.
+7.2.1|Las frecuencias de tres clases son 4, 7 y 9. ¿Cuál es la frecuencia acumulada de la segunda?|11|7|16|20|4 + 7.
+7.2.2|¿Qué gráfica conviene para ver cómo cambia una temperatura a lo largo de la semana?|de líneas|circular|de Venn|de árbol|Las líneas muestran la evolución en el tiempo.
+7.2.2|En una gráfica circular, una categoría con 25 % del total ocupa un ángulo de:|90°|25°|45°|100°|0.25 · 360°.
+7.2.3|El conjunto completo de individuos que se quiere estudiar se llama:|población|muestra|variable|frecuencia|La muestra es solo una parte.
+7.2.3|¿Cuál es la mejor muestra para saber la opinión de toda una escuela?|alumnos al azar de todos los grupos|solo el grupo más grande|los primeros en llegar un lunes|los amigos del encuestador|El azar en todos los grupos reduce el sesgo.
+7.2.5|En los datos 1, 3, 5, 7, 9, ¿qué valor corresponde a la mediana o percentil 50?|5|3|7|4.5|Es el dato central.
+7.2.5|Que un puntaje esté en el percentil 80 significa que:|supera aproximadamente al 80 % de los datos|obtuvo 80 aciertos|obtuvo 80 % de aciertos|80 % de los datos lo superan|El percentil es una posición, no una calificación.
+7.2.6|La varianza de un conjunto de datos es 16. Su desviación estándar es:|4|8|16|256|Es la raíz cuadrada de la varianza.
+`]]) {
+  text.trim().split('\n').forEach((line) => {
+    const [g, ...row] = line.split('|'), e = row.pop();
+    B[m].push(row); G[m].push(g);
+    EXP[hid(m + '|' + row[0])] = e;
+    MEDIA.add(hid(m + '|' + row[0]));
+  });
+}
