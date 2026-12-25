@@ -17,3 +17,6 @@ CREATE TABLE IF NOT EXISTS attempts (
 );
 
 CREATE INDEX IF NOT EXISTS attempts_user_at ON attempts (user_id, at);
+
+-- Resoluciones de Gemini reutilizables (el servidor también la crea si falta)
+CREATE TABLE IF NOT EXISTS solutions (key TEXT PRIMARY KEY, text TEXT NOT NULL);

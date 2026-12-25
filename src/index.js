@@ -119,10 +119,56 @@ const SYSTEM = 'Eres un tutor para el examen de admisión del IPN. Responde en e
   'sin saludos, felicitaciones, ánimos ni despedidas. Empieza por la solución y usa como máximo unas 150 palabras por pregunta, salvo que pidan más detalle. ' +
   'Escribe las fórmulas en texto plano con símbolos Unicode, sin LaTeX, tablas ni encabezados.';
 
+/* La resolución de una pregunta no depende de quién la pide: se genera una vez y se guarda.
+   El servidor arma el texto, así que la copia guardada siempre corresponde a esa pregunta */
+const SOLVE = 'Explica cómo se resuelve esta pregunta y por qué esa respuesta es la correcta. No hables de lo que contestó el alumno ' +
+  'ni nombres las opciones por letra. Si la respuesta marcada está mal, dilo.';
+const short = (x, max) => typeof x === 'string' && x.length <= max;
+
+function solvePrompt(q) {
+  const valid = q && short(q.t, 2000) && q.t.trim() && short(q.p ?? '', 6000) && short(q.m, 60) &&
+    Array.isArray(q.o) && q.o.length >= 2 && q.o.length <= 6 && q.o.every((o) => short(o, 500)) && q.o.includes(q.c);
+  if (!valid) return null;
+  // las opciones llegan revueltas: se ordenan para que la misma pregunta dé la misma clave
+  return [SOLVE, '', `Materia: ${q.m}`, ...(q.p ? [`Texto base: ${q.p}`] : []), `Pregunta: ${q.t}`,
+    `Opciones: ${[...q.o].sort().join(' · ')}`, `Respuesta correcta según el simulador: ${q.c}`].join('\n');
+}
+
+// La tabla se crea sola la primera vez. Si la base falla, se contesta sin caché
+async function solutions(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS solutions (key TEXT PRIMARY KEY, text TEXT NOT NULL)').run();
+  return env.DB;
+}
+async function hashOf(text) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function readSolution(env, key) {
+  try {
+    return (await (await solutions(env)).prepare('SELECT text FROM solutions WHERE key = ?').bind(key).first())?.text;
+  } catch (error) {
+    console.error(error);
+  }
+}
+async function saveSolution(env, key, text) {
+  try {
+    await (await solutions(env)).prepare('INSERT OR REPLACE INTO solutions (key, text) VALUES (?, ?)').bind(key, text).run();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 async function explain(request, env) {
   if (!env.GEMINI_API_KEY) return fail('Falta configurar la variable GEMINI_API_KEY en el servidor.', 503);
   const data = await body(request);
-  const messages = data?.messages;
+  const prompt = data?.solve ? solvePrompt(data.solve) : null;
+  if (data?.solve && !prompt) return fail('La pregunta no es válida.');
+  const cacheKey = prompt && await hashOf(prompt);
+  if (cacheKey && data.fresh !== true) {
+    const text = await readSolution(env, cacheKey);
+    if (text) return json({ text, cached: true });
+  }
+  const messages = prompt ? [{ role: 'user', text: prompt }] : data?.messages;
   const valid = Array.isArray(messages) && messages.length > 0 && messages.length <= 40 &&
     messages.every((m) => ['user', 'model'].includes(m?.role) && typeof m.text === 'string' && m.text.trim()) &&
     messages.at(-1).role === 'user';
@@ -176,6 +222,8 @@ async function explain(request, env) {
   const candidate = result?.candidates?.[0];
   const text = (candidate?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
   if (!text) return fail('Gemini no devolvió texto. Inténtalo de nuevo.', 502);
+  // una respuesta cortada no se guarda
+  if (cacheKey && (candidate.finishReason ?? 'STOP') === 'STOP') await saveSolution(env, cacheKey, text);
   return json({ text: candidate.finishReason === 'MAX_TOKENS' ? text + '\n\n(Respuesta cortada: pídele que continúe.)' : text });
 }
 
