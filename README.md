@@ -49,6 +49,8 @@ Pruebas de navegación (Atrás, Adelante y recargar): `python3 tests/nav_test.py
 ## Explicaciones con Gemini
 
 Las conversaciones se guardan en el navegador (las 100 más recientes), no en la base de datos.
+
+Además, la resolución de cada pregunta (sin tu respuesta) se guarda en D1, en la tabla `solutions` que se crea sola, y la reutiliza cualquiera que pida la misma pregunta. «Volver a generar» la reemplaza.
 En el resultado, el historial y «Tus preguntas» se puede pedir la explicación dentro de la página y seguir preguntando. Necesita una API key:
 
 - **Cloudflare:** Workers & Pages → examen-admision → Settings → Variables and Secrets → Add → tipo **Secret**, nombre `GEMINI_API_KEY`.

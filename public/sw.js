@@ -1,5 +1,5 @@
 /* Modo sin conexión: primero la red (así llegan las actualizaciones); sin red, la copia guardada. La API no se guarda */
-const CACHE='simulacro-v4';
+const CACHE='simulacro-v5';
 const FILES=['./','styles.css','favicon.svg','manifest.webmanifest','icon-192.png','icon-512.png','questions.js','reactivos.js','reactivos-basicas.js','reactivos-fisica.js','reactivos-quimica.js','reactivos-historia.js','reactivos-dificiles.js','reactivos-dificiles-2.js','reactivos-dificiles-3.js','niveles.js','explicaciones.js','reactivos-refuerzo.js','reactivos-refuerzo-2.js','generadores.js','generadores-dificiles.js','temario.js','iconos.js','rutas.js','ia.js','cuenta.js','exportar.js','repaso.js','progreso.js','app.js'];
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));

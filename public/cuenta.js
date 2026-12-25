@@ -118,7 +118,7 @@ function questionCard({a,v,ok}){
  if(x.p)d.append(el('p',x.p,'card'));
  d.append(el('p','Tu última respuesta: '+(x.resp??'sin responder'),'choice '+(x.ok?'good':'bad')),el('p','Correcta: '+(x.c??'no registrada'),'choice good'));
  if(x.e)d.append(el('p','Por qué: '+x.e));
- d.append(aiBox('Explícame esta pregunta',()=>questionPrompt(x)));
+ d.append(aiBox('Explícame esta pregunta',()=>questionPrompt(x),false,x));
  return d;
 }
 function questionList(all){

@@ -43,6 +43,8 @@ def main():
         page.locator('text=Leí mal').click()  # marcar la causa no debe perder la conversación
         detail(); page.wait_for_selector('text=Explicación guardada')
         assert len(calls) == 1
+        page.click('text=¿En qué me equivoqué?'); page.wait_for_function("() => document.querySelectorAll('.ai .md').length === 2")
+        assert len(calls) == 2 and page.locator('text=Volver a generar').count() == 1
         page.locator('text=No me sabía la fórmula').click()  # el formulario se prueba después
         print('ok explicaciones guardadas'); page.goto(url)
         context.set_offline(True); page.reload()

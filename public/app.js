@@ -322,7 +322,7 @@ function review(items,l){
   else d.append(el('p','Tu respuesta: '+(x.resp??'sin responder'),'choice '+cls),el('p','Correcta: '+(x.c??'no registrada'),'choice good'));
   if(x.e)d.append(el('p','Por qué: '+x.e));
   if(l?.r[i])d.append(tagger(l,i,x));
-  d.append(aiBox('Explícame esta pregunta',()=>questionPrompt(x)));
+  d.append(aiBox('Explícame esta pregunta',()=>questionPrompt(x),false,x));
   const n=el('button',i+1,cls+(x.d?' dk':''),()=>d.scrollIntoView({behavior:'smooth'}));
   n.setAttribute('aria-label','Pregunta '+(i+1)+': '+state+(x.d?', marcada como duda':''));
   map.append(n);list.append(d);

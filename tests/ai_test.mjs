@@ -60,4 +60,21 @@ assert.equal(broken.status, 502);
 assert.ok(broken.error.includes('[key]') && !broken.error.includes('clave-de-prueba'));
 globalThis.fetch = async () => { throw new DOMException('x', 'TimeoutError'); };
 assert.equal((await call(env, hello)).status, 504);
+// resolución guardada: se genera una vez, no depende del orden de las opciones y se puede rehacer
+const rows = new Map();
+const DB = { prepare: (sql) => ({ run: async () => {}, bind: (k, v) => ({ first: async () => rows.has(k) ? { text: rows.get(k) } : null, run: async () => rows.set(k, v) }) }) };
+let asked = 0;
+globalThis.fetch = async () => Response.json({ candidates: [{ content: { parts: [{ text: 'solución ' + ++asked }] } }] });
+const solve = async (q, fresh, db = DB) => {
+  const r = await worker.fetch(new Request('https://x/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ solve: q, fresh }) }), { ...env, DB: db });
+  return { status: r.status, ...(await r.json()) };
+};
+const q = { m: 'Física', t: '¿Qué voltaje?', o: ['20 V', '80 V'], c: '20 V' };
+assert.equal((await solve(q)).text, 'solución 1');
+assert.deepEqual(await solve({ ...q, o: ['80 V', '20 V'] }), { status: 200, text: 'solución 1', cached: true });
+assert.equal((await solve({ ...q, c: '80 V' })).text, 'solución 2');
+assert.equal((await solve(q, true)).text, 'solución 3');
+assert.equal((await solve(q)).text, 'solución 3');
+assert.equal((await solve({ ...q, c: 'otra' })).status, 400);
+assert.equal((await solve(q, false, { prepare: () => { throw new Error('sin base'); } })).text, 'solución 4');
 console.log('api/ai correcta');
