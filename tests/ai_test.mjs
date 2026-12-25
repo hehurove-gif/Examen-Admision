@@ -47,6 +47,10 @@ globalThis.fetch = async () => { throw new TypeError('header inválido: clave-de
 const broken = await call(env, hello);
 assert.equal(broken.status, 502);
 assert.ok(broken.error.includes('[key]') && !broken.error.includes('clave-de-prueba'));
+const slow = [];
+globalThis.fetch = async (url) => { slow.push(url); if (!url.includes('lite')) throw new DOMException('x', 'TimeoutError'); return Response.json({ candidates: [{ content: { parts: [{ text: 'rápido' }] } }] }); };
+assert.equal((await call(env, hello)).text, 'rápido');
+assert.equal(slow.length, 2);
 globalThis.fetch = async () => { throw new DOMException('x', 'TimeoutError'); };
 assert.equal((await call(env, hello)).status, 504);
 console.log('api/ai correcta');

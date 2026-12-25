@@ -114,8 +114,9 @@ async function deleteAttempts(request, env) {
 // Explicaciones con Gemini. La key es el secreto GEMINI_API_KEY; GEMINI_MODEL es opcional
 const MODEL = 'gemini-3.8-flash';
 const BACKUP = 'gemini-3.5-flash-lite'; // si el principal está saturado
-const SYSTEM = 'Eres un tutor para el examen de admisión del IPN. Responde en español, claro y paso a paso. ' +
-  'Escribe las fórmulas en texto plano con símbolos Unicode, sin LaTeX ni tablas.';
+const SYSTEM = 'Eres un tutor para el examen de admisión del IPN. Responde en español y ve directo al grano: ' +
+  'sin saludos, felicitaciones, ánimos ni despedidas. Empieza por la solución, en máximo 150 palabras salvo que pidan más detalle. ' +
+  'Escribe las fórmulas en texto plano con símbolos Unicode, sin LaTeX, tablas ni encabezados.';
 
 async function explain(request, env) {
   if (!env.GEMINI_API_KEY) return fail('Falta configurar la variable GEMINI_API_KEY en el servidor.', 503);
@@ -131,27 +132,33 @@ async function explain(request, env) {
   const name = env.GEMINI_MODEL?.trim() || MODEL;
   // saturado (500 o 503): se repite una vez y después se prueba el modelo de respaldo
   const tries = [name, name, BACKUP];
-  const signal = AbortSignal.timeout(120_000);
   let response;
   try {
-    for (const [n, model] of tries.entries()) {
-      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-          // los modelos 3.x razonan de más por defecto y tardan; «low» responde antes
-          ...(model.startsWith('gemini-3') && { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }),
-        }),
-        signal,
-      });
-      if (![500, 503].includes(response.status) || n === tries.length - 1) break;
+    for (let n = 0; n < tries.length; n++) {
+      const model = tries[n], last = n === tries.length - 1;
+      try {
+        response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+            // los modelos 3.x razonan de más por defecto y tardan; «low» responde antes
+            ...(model.startsWith('gemini-3') && { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }),
+          }),
+          signal: AbortSignal.timeout(last ? 60_000 : 20_000),
+        });
+      } catch (error) {
+        if (error.name !== 'TimeoutError' || last) throw error;
+        n = tries.length - 2; // lento: directo al respaldo
+        continue;
+      }
+      if (![500, 503].includes(response.status) || last) break;
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
   } catch (error) {
     console.error(error);
-    if (error.name === 'TimeoutError') return fail('Gemini tardó más de 2 minutos. Inténtalo de nuevo.', 504);
+    if (error.name === 'TimeoutError') return fail('Gemini tardó demasiado. Inténtalo de nuevo.', 504);
     // el detalle puede citar la key si tiene un carácter inválido: se oculta antes de mostrarlo
     const detail = String(error.message).split(key).join('[key]');
     return fail(`No se pudo conectar con Gemini: ${detail}`, 502);
