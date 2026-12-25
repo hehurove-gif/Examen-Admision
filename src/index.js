@@ -115,7 +115,7 @@ async function deleteAttempts(request, env) {
 const MODEL = 'gemini-3.8-flash';
 const BACKUP = 'gemini-3.5-flash-lite'; // si el principal está saturado
 const SYSTEM = 'Eres un tutor para el examen de admisión del IPN. Responde en español y ve directo al grano: ' +
-  'sin saludos, felicitaciones, ánimos ni despedidas. Empieza por la solución, en máximo 150 palabras salvo que pidan más detalle. ' +
+  'sin saludos, felicitaciones, ánimos ni despedidas. Empieza por la solución y usa como máximo unas 150 palabras por pregunta, salvo que pidan más detalle. ' +
   'Escribe las fórmulas en texto plano con símbolos Unicode, sin LaTeX, tablas ni encabezados.';
 
 async function explain(request, env) {
