@@ -104,3 +104,7 @@ select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
 details.review summary{cursor:pointer;list-style:none}details.review summary::-webkit-details-marker{display:none}
 #preguntas{scroll-margin-top:12px}
 .area-head span.diff,.area-head span.none{flex:none}
+.marks{margin:0 0 12px}
+.option{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}.option input{flex:none;width:20px;height:20px;accent-color:var(--ac)}
+.danger{border-color:var(--bad);color:var(--bad)}
+@media (hover:hover){button.danger:not(:disabled):hover{border-color:var(--bad)}}

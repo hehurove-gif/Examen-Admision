@@ -1,5 +1,6 @@
 /* Cuenta: estadísticas del perfil por materia → tema → subtema y repaso de preguntas */
-const acc={level:'sub',min:1,filter:'bad',scope:null,shown:20,open:new Set()};
+const acc={level:'sub',min:1,filter:'bad',scope:null,shown:20,open:new Set(),blank:false};
+const blank=a=>a.resp==null;
 const AREA={};
 for(const [m,areas] of Object.entries(TEMARIO)){AREA[m]={};areas.forEach(([a,l])=>l.forEach(([g])=>AREA[m][g]=a))}
 const areaOf=(m,g)=>AREA[m]?.[code(m,g)]||'Otros';
@@ -14,6 +15,7 @@ function stats(){
  const by={subject:new Map(),area:new Map(),sub:new Map()},total={ok:0,v:0};
  const add=(map,key,info,ok)=>{const s=map.get(key)||{...info,ok:0,v:0};s.ok+=ok;s.v++;map.set(key,s)};
  H.log.forEach(l=>l.r.forEach(a=>{
+  if(!acc.blank&&blank(a))return;
   const m=a.m,g=code(m,a.g),area=areaOf(m,g),ok=a.ok?1:0;
   total.ok+=ok;total.v++;
   add(by.subject,m,{m},ok);
@@ -31,15 +33,16 @@ function questions(){
 const pct=s=>Math.round(100*s.ok/s.v);
 /* Winrate: verde alto, rojo bajo */
 function rate(s){const e=el('span',s?pct(s)+' %':'—',s?'diff':'none');if(s)e.style.setProperty('--h',hue(100-pct(s)));return e}
-const tally=s=>el('small',s?s.ok+' bien · '+(s.v-s.ok)+' mal':'sin intentos');
+const tally=s=>el('small',s?s.ok+' bien · '+(s.v-s.ok)+(acc.blank?' sin acertar':' mal'):'sin intentos');
 const inScope=(a,s)=>!s||a.m===s.m&&(!s.area||areaOf(a.m,a.g)===s.area)&&(!s.g||code(a.m,a.g)===s.g);
 const scopeName=s=>!s?'Todas las materias':[s.m,s.g?label(s.m,s.g):s.area].filter(Boolean).join(' · ');
 function see(scope){acc.scope=scope;acc.filter='all';acc.shown=20;account();document.getElementById('preguntas').scrollIntoView()}
 const link=(text,scope)=>el('button',text,'link',()=>see(scope));
 
 function tiles(total,rows){
+ const all=H.log.flatMap(l=>l.r),none=all.filter(blank).length,good=all.filter(a=>a.ok).length;
  const box=el('div',null,'tiles');
- [['Winrate',total.v?pct(total)+' %':'—'],['Exámenes',H.log.length],['Respuestas',total.v],['Bien',total.ok,'good'],['Mal',total.v-total.ok,'bad'],['Con duda',rows.filter(x=>x.a.d).length]]
+ [['Winrate',total.v?pct(total)+' %':'—'],['Exámenes',H.log.length],['Preguntas',all.length],['Bien',good,'good'],['Mal',all.length-good-none,'bad'],['No respondidas',none],['Con duda',rows.filter(x=>x.a.d).length]]
   .forEach(([n,v,c])=>{const t=el('div',null,'tile'+(c?' '+c:''));t.append(el('strong',v),el('small',n));box.append(t)});
  return box;
 }
@@ -109,7 +112,7 @@ function questionList(all){
  const box=el('div');box.id='preguntas';
  const draw=()=>{
   const mine=all.filter(x=>inScope(x.a,acc.scope));
-  const groups={bad:['Mal',x=>!x.a.ok],good:['Bien',x=>x.a.ok],doubt:['Con duda',x=>x.a.d],all:['Todas',()=>true]};
+  const groups={bad:['Mal',x=>!x.a.ok&&!blank(x.a)],blank:['No respondidas',x=>blank(x.a)],good:['Bien',x=>x.a.ok],doubt:['Con duda',x=>x.a.d],all:['Todas',()=>true]};
   const tabs=el('div',null,'row');
   for(const [k,[n,f]] of Object.entries(groups)){
    const b=el('button',n+' ('+mine.filter(f).length+')',acc.filter===k?'primary':null,()=>{acc.filter=k;acc.shown=20;draw()});
@@ -125,13 +128,16 @@ function questionList(all){
  draw();return box;
 }
 function account(){
- view='account';
+ view='account';acc.blank=read(key('sinresponder'))===true;
  const {by,total}=stats(),rows=questions(),st=el('p',sync);st.id='sync';
  const top=el('div',null,'row who');
  top.append(el('button','← Inicio',null,()=>{home();scrollTo(0,0)}),el('button','Cambiar de nombre',null,()=>{write('simipn:usuario',null);login()}));
  $.replaceChildren(top,el('h1','Cuenta de '+U.name),st,tiles(total,rows),
   el('button','Historial de exámenes ('+H.log.length+')','wide',()=>{history_();scrollTo(0,0)}));
- if(!total.v){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
+ if(!rows.length){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
+ const opt=el('label',null,'option'),box=el('input');box.type='checkbox';box.checked=acc.blank;
+ box.onchange=()=>{acc.blank=box.checked;write(key('sinresponder'),acc.blank);account()};
+ opt.append(box,el('span','Contar las no respondidas como errores en el winrate'));$.append(opt);
  const cards=el('div',null,'cards');SUBJECTS.forEach(m=>cards.append(statCard(m,by)));
  $.append(el('h2','Estadísticas por materia'),cards,
   el('h2','Temas con peor winrate'),el('p','Con pocos intentos, toma el porcentaje como pista.'),ranking(by),
