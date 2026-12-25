@@ -25,7 +25,13 @@ const EASY_GEN={'Matemáticas':['2.1.3','2.3.3','7.2.4'],'Física':['1.1.1'],'Qu
 const MAXQ=200;
 const qid=q=>q.m+'|'+q.t;
 const el=(tag,text,cls,fn)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;return e};
-const table=rows=>{const t=el('table');rows.forEach(r=>{const tr=el('tr');r.forEach(x=>tr.append(el('td',x)));t.append(tr)});return t};
+const table=rows=>{const t=el('table');rows.forEach(r=>{const tr=el('tr');r.forEach(x=>{const td=el('td');td.append(x);tr.append(td)});t.append(tr)});return t};
+/* Dificultad en escala 0–100: fácil 0, media 50, difícil 100; un grupo vale el promedio de sus preguntas */
+const score=l=>l.length?Math.round(l.reduce((s,q)=>s+q.lv*50,0)/l.length):null;
+function diff(d,text){const e=el('span',(text?text+' ':'')+d+'/100','diff');e.style.setProperty('--h',hue(d));return e}
+const level=lv=>diff(lv*50,LEVEL[lv][0].toUpperCase()+LEVEL[lv].slice(1)+' ·');
+function subject(m,rest){const e=el('span',null,'with-icon');e.append(icon(m),el('span',rest?m+' · '+rest:m));return e}
+function scale(){const e=el('div',null,'scale');e.append(el('span','Dificultad: 0 fácil'),el('i'),el('span','100 difícil'));return e}
 /* Estado por usuario: S = examen en curso, H = historial (la fuente es D1; aquí solo caché y pendientes) */
 let U=null,S=null,H={q:{},log:[]},view='',sync='';
 const key=k=>'simipn:'+U.id+':'+k;
@@ -184,8 +190,8 @@ function rounds(name,rows,full,fullLabel){
 const left=()=>Math.max(0,S.end-Date.now());
 function clock(){const s=Math.ceil(left()/1000);return [s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function weakness(){
- const by={};H.log.forEach(l=>l.r.forEach(a=>{const k=a.m+' · '+label(a.m,a.g),b=by[k]||(by[k]=[0,0]);b[0]+=a.ok;b[1]++}));
- return Object.entries(by).map(([k,[ok,v]])=>({k,ok,v,p:ok/v})).filter(x=>x.p<0.8).sort((a,b)=>a.p-b.p||b.v-a.v);
+ const by={};H.log.forEach(l=>l.r.forEach(a=>{const k=a.m+' · '+label(a.m,a.g),b=by[k]||(by[k]=[0,0,a.m,label(a.m,a.g)]);b[0]+=a.ok;b[1]++}));
+ return Object.entries(by).map(([k,[ok,v,m,t]])=>({k,m,t,ok,v,p:ok/v})).filter(x=>x.p<0.8).sort((a,b)=>a.p-b.p||b.v-a.v);
 }
 function clamp(v,max,def){v=Math.round(Number(v));return v>=1?Math.min(v,max):def}
 /* Casilla que refleja y cambia un grupo de subtemas; queda a medias si solo hay algunos */
@@ -199,13 +205,14 @@ function card(m,update){
  const c=el('section',null,'subject');c.style.setProperty('--c',COLORS[m]);
  const d=el('details');d.open=open.has(m);d.ontoggle=()=>d.open?open.add(m):open.delete(m);
  const count=el('span',null,'badge');
- const sum=el('summary');sum.append(el('span',m),count);
+ const sum=el('summary');const title=el('span',null,'title');title.append(icon(m),el('span',m));sum.append(title,count);
  const ready=l=>l.filter(([g])=>has(m,g)).map(([g])=>m+'|'+g);
  const all=TEMARIO[m].flatMap(a=>a[1]),keys=ready(all),syncs=[];
  const refresh=()=>{const n=keys.filter(k=>sel.has(k)).length;count.textContent=n?n+' de '+keys.length:keys.length+' subtemas';syncs.forEach(f=>f())};
  const set=(list,v)=>{list.forEach(k=>v?sel.add(k):sel.delete(k));refresh();update()};
+ const avg=score(Q.filter(q=>q.m===m)),meta=el('p',null,'coverage');meta.append(diff(avg,'Dificultad media'));
  const tools=el('div',null,'row');tools.append(el('button','Todos',null,()=>set(keys,true)),el('button','Ninguno',null,()=>set(keys,false)));
- d.append(sum,tools,el('p',keys.length+' de '+all.length+' subtemas del temario tienen preguntas.','coverage'));
+ d.append(sum,meta,tools,el('p',keys.length+' de '+all.length+' subtemas del temario tienen preguntas.','coverage'));
  TEMARIO[m].forEach(([area,leaves])=>{
   const id=m+'|'+area,mine=ready(leaves),block=el('div',null,'area'),head=el('div',null,'area-head'),list=el('div',null,'checks');
   const parent=groupBox(mine,set),lab=el('label');lab.append(parent,el('span',area),el('small',mine.length+'/'+leaves.length));
@@ -216,7 +223,8 @@ function card(m,update){
    const k=m+'|'+g,row=el('label'),b=el('input');b.type='checkbox';b.disabled=!has(m,g);
    syncs.push(()=>b.checked=sel.has(k));b.onchange=()=>set([k],b.checked);
    const fixed=bankOf(m,g).length;
-   row.append(b,el('span',n),el('small',endless(m,g)?'sin límite':fixed?fixed+(fixed===1?' fija':' fijas'):'pendiente'));list.append(row);
+   row.append(b,el('span',n),el('small',endless(m,g)?'sin límite':fixed?fixed+(fixed===1?' fija':' fijas'):'pendiente'));
+   const dv=score(bankOf(m,g));if(dv!=null){const v=diff(dv);v.title='Dificultad promedio de las preguntas fijas';row.append(v)}list.append(row);
   });
   show();head.append(lab,more);block.append(head,list);d.append(block);
  });
@@ -244,20 +252,20 @@ function builder(){
 }
 function home(){
  view='home';
- const who=el('div',null,'row');who.append(el('strong',U.name),el('button','Cambiar de nombre',null,()=>{write('simipn:usuario',null);login()}));
- const row=el('div',null,'row');
+ const who=el('div',null,'row who');who.append(el('strong',U.name),el('button','Cambiar de nombre',null,()=>{write('simipn:usuario',null);login()}));
+ const row=el('div',null,'actions');
  if(S&&!S.done)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
  row.append(el('button','Historial de exámenes ('+H.log.length+')',null,()=>{history_();scrollTo(0,0)}),el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)));
  const b=builder(),cards=el('div',null,'cards');
  SUBJECTS.forEach(m=>cards.append(card(m,b.update)));
  const st=el('p',sync);st.id='sync';
- $.replaceChildren(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),who,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),cards,b.box,el('h2','Tus puntos débiles'),st);
+ $.replaceChildren(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),who,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),cards,b.box,el('h2','Tus puntos débiles'),st);
  if(notice){b.box.append(el('p',notice,'err'));notice=''}
  const w=weakness(),seen=H.log.reduce((s,l)=>s+l.r.length,0);
  if(!seen){$.append(el('p','Todavía no hay datos. Haz un examen para empezar el registro.'));return}
  $.append(el('p','Has respondido '+seen+' preguntas. Con pocos intentos por tema, toma el porcentaje como pista.'));
  $.append(exporter('Analizar todo mi historial con una IA',historyReport,'historial'));
- if(w.length)$.append(table([['Tema','Aciertos','%'],...w.map(x=>[x.k,x.ok+' / '+x.v,Math.round(100*x.p)+' %'])]));
+ if(w.length)$.append(table([['Tema','Aciertos','%'],...w.map(x=>[subject(x.m,x.t),x.ok+' / '+x.v,Math.round(100*x.p)+' %'])]));
  else $.append(el('p','Ningún tema por debajo de 80 % en lo que has respondido.'));
 }
 /* Exportación en Markdown: la lee cualquier IA. No incluye el nombre del usuario. */
@@ -311,7 +319,8 @@ function review(items){
  items.forEach((x,i)=>{
   const ok=x.ok,state=ok?'Correcta':x.resp==null?'Sin responder':'Incorrecta',cls=ok?'good':'bad';
   const d=el('div',null,'card review '+cls);
-  d.append(el('p',(i+1)+'. '+x.m+' · '+label(x.m,x.g),'meta'),el('p',(ok?'✓ ':'✗ ')+state,'verdict'));
+  const meta=el('p',null,'meta');meta.append(el('span',(i+1)+'.'),subject(x.m,label(x.m,x.g)));if(LEVEL[x.lv])meta.append(level(x.lv));
+  d.append(meta,el('p',(ok?'✓ ':'✗ ')+state,'verdict'));
   if(x.d)d.append(el('p','? Marcada como duda','doubt'));
   if(x.p)d.append(el('p',x.p,'card'));
   d.append(el('p',x.t));
@@ -388,23 +397,28 @@ function draw(){
  const time=el('strong',clock());time.id='clk';
  h.append(el('button','Inicio',null,()=>{home();scrollTo(0,0)}),el('span','Pregunta '+(i+1)+' de '+N),time);
  const done=Object.keys(S.a).length,bar=el('progress');bar.max=N;bar.value=done;
- c.append(el('p',q.m+' · '+label(q.m,q.g)+(LEVEL[q.lv]?' · '+LEVEL[q.lv]:''),'tag'));
+ const tags=el('div',null,'tags'),tag=subject(q.m,label(q.m,q.g));tag.classList.add('tag');tags.append(tag);if(LEVEL[q.lv])tags.append(level(q.lv));c.append(tags);
  if(q.p)c.append(el('p',q.p,'card'));
- c.append(el('p',q.t));
- q.o.forEach((o,k)=>c.append(el('button','ABCD'[k]+') '+o,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;save();draw()})));
+ c.append(el('p',q.t,'statement'));
+ q.o.forEach((o,k)=>{const b=el('button',null,'op'+(S.a[i]===o?' sel':''),()=>{S.a[i]=o;save();draw()});b.setAttribute('aria-pressed',S.a[i]===o);b.append(el('b','ABCD'[k]),el('span',o));c.append(b)});
  const nav=el('div',null,'row');
  const move=n=>{S.i=Math.min(N-1,Math.max(0,n));save();draw();scrollTo(0,0)};
- nav.append(el('button','← Anterior',null,()=>move(i-1)),el('button',S.mk[i]?'Quitar marca':'Marcar para revisar',null,()=>{S.mk[i]=!S.mk[i];save();draw()}),el('button',S.dk?.[i]?'Quitar duda':'Marcar como duda',null,()=>{(S.dk||(S.dk={}))[i]=!S.dk[i];save();draw()}),el('button','Siguiente →',null,()=>move(i+1)));
+ nav.append(el('button','← Anterior',null,()=>move(i-1)),el('button',S.mk[i]?'Quitar marca':'Marcar para revisar',null,()=>{S.mk[i]=!S.mk[i];save();draw()}),el('button',S.dk?.[i]?'Quitar duda':'Marcar como duda',null,()=>{(S.dk||(S.dk={}))[i]=!S.dk[i];save();draw()}),el('button','Siguiente →','primary',()=>move(i+1)));
  const map=el('div',null,'map');
  S.qs.forEach((_,n)=>map.append(el('button',n+1,(S.a[n]!=null?'ans ':'')+(S.mk[n]?'mk ':'')+(S.dk?.[n]?'dk':''),()=>move(n))));
- const fin=el('button','Terminar y calificar',null,()=>{if(fin.dataset.ok){S.done=true;record(true);draw();scrollTo(0,0)}else{fin.dataset.ok=1;fin.textContent='Toca otra vez para confirmar ('+(N-done)+' sin responder)'}});
+ const fin=el('button','Terminar y calificar','finish',()=>{if(fin.dataset.ok){S.done=true;record(true);draw();scrollTo(0,0)}else{fin.dataset.ok=1;fin.textContent='Toca otra vez para confirmar ('+(N-done)+' sin responder)'}});
  $.replaceChildren(h,el('p','Respondidas: '+done+' · Faltan: '+(N-done)),bar,c,nav,el('h3','Mapa'),el('p','Borde punteado: por revisar. «?»: duda.'),map,el('p'),fin);
+}
+function byLevel(){
+ const box=el('div',null,'row levels');
+ LEVEL.forEach((_,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);if(!a.length)return;const s=el('span');s.append(level(l),el('strong',a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length));box.append(s)});
+ return box;
 }
 function result(){
  record(true);
  const rows=S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0}));
- let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p',LEVEL.map((n,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);return a.length?n+': '+a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length:''}).filter(Boolean).join(' · ')),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(rows));
+ let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0,q.m,label(q.m,q.g)]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(rows));
 }
 setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
 const last=read('simipn:usuario');
