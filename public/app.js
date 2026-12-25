@@ -153,14 +153,33 @@ function daily(){
  }
  return mix(out);
 }
-function start(name,qs,min){
- S={name:name.slice(0,40),qs,i:0,a:{},mk:{},dk:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
+function start(name,qs,min,base){
+ S={name:name.slice(0,40),qs,base,i:0,a:{},mk:{},dk:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
 }
-function go(name,make,min){
+function go(name,make,min,base){
  const qs=make();
  if(!qs.length){notice='No hay preguntas para esa selección.';home();return}
  if(S&&!S.done)record(false);
- start(name,qs,min);
+ start(name,qs,min,base);
+}
+/* Vueltas: repetir solo lo fallado, sin responder o con duda; o repetir el examen completo */
+const SUFFIX=/( · (vuelta \d+|repetición))+$/;
+function retry(name,qs,suffix,base){
+ /* mismo ritmo que el examen completo: 180 min por 140 preguntas */
+ go(name.replace(SUFFIX,'').slice(0,40-suffix.length)+suffix,()=>qs.map(shuffled),Math.ceil(qs.length*180/140),base);
+}
+/* rows: preguntas con ok, d y opciones; full: el examen original completo */
+function rounds(name,rows,full,fullLabel){
+ const usable=q=>q.o&&q.c!=null,todo=rows.filter(q=>(!q.ok||q.d)&&usable(q)),all=full.filter(usable);
+ const wrong=todo.filter(q=>!q.ok).length,n=Number(name.match(/ · vuelta (\d+)$/)?.[1]||1)+1;
+ const box=el('div',null,'card'),row=el('div',null,'row');
+ box.append(el('strong','Otra vuelta'));
+ if(todo.length){
+  box.append(el('p','Pendientes: '+wrong+' falladas o sin responder y '+(todo.length-wrong)+' acertadas con duda.'));
+  row.append(el('button','Hacer vuelta '+n+' ('+todo.length+')',null,()=>retry(name,todo,' · vuelta '+n,all)));
+ }else box.append(el('p','No queda nada pendiente: todo correcto y sin dudas.'));
+ if(all.length)row.append(el('button',fullLabel+' ('+all.length+')',null,()=>retry(name,all,' · repetición',all)));
+ box.append(row);return box;
 }
 const left=()=>Math.max(0,S.end-Date.now());
 function clock(){const s=Math.ceil(left()/1000);return [s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
@@ -358,7 +377,8 @@ function history_(){
 }
 function detail(l){
  view='detail';
- $.replaceChildren(el('button','← Historial',null,()=>{history_();scrollTo(0,0)}),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),...review(l.r.map(restore)));
+ const rows=l.r.map(restore);
+ $.replaceChildren(el('button','← Historial',null,()=>{history_();scrollTo(0,0)}),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),rounds(l.name,rows,rows,l.x<l.total?'Repetir las respondidas':'Repetir este examen'),...review(rows));
 }
 function draw(){
  if(view)return;
@@ -382,8 +402,9 @@ function draw(){
 }
 function result(){
  record(true);
+ const rows=S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0}));
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p',LEVEL.map((n,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);return a.length?n+': '+a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length:''}).filter(Boolean).join(' · ')),el('p'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0}))));
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.entries(by).map(([m,[g,x]])=>[m,g+' / '+x,Math.round(100*g/x)+' %'])),el('p',LEVEL.map((n,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);return a.length?n+': '+a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length:''}).filter(Boolean).join(' · ')),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Volver al inicio y ver puntos débiles',null,()=>{home();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(rows));
 }
 setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
 const last=read('simipn:usuario');
