@@ -39,7 +39,7 @@ const save=()=>write(key('examen'),S);
 async function api(path,body,method='POST'){
  const r=await fetch(path,body?{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
  const d=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(d.error||'Error '+r.status);
+ if(!r.ok)throw Object.assign(new Error(d.error||'Error '+r.status),{status:r.status});
  return d;
 }
 function rebuild(){
@@ -47,12 +47,33 @@ function rebuild(){
  H.log.forEach(l=>l.r.forEach(a=>{const s=H.q[a.k]||(H.q[a.k]={v:0,ok:0,last:0});s.v++;s.ok+=a.ok;s.last=a.ok}));
 }
 function status(t){sync=t;const e=document.getElementById('sync');if(e)e.textContent=t}
-async function push(){
- const user=U,pkey=key('pendientes');
- try{
-  for(const l of read(pkey)||[]){await api('/api/attempts',{...l,userId:user.id});write(pkey,(read(pkey)||[]).filter(x=>x.uid!==l.uid))}
-  status('Registro guardado.');
- }catch(e){status('Sin conexión: los intentos quedan en este dispositivo y se envían al volver a entrar.')}
+const same=(a,b)=>a.uid===b.uid&&a.i===b.i;
+/* Los envíos van en fila: primero los intentos y luego sus etiquetas */
+let queue=Promise.resolve();
+function push(){
+ const user=U,pkey=key('pendientes'),mkey=key('marcas');
+ return queue=queue.then(async()=>{
+  try{
+   for(const l of read(pkey)||[]){await api('/api/attempts',{...l,userId:user.id});write(pkey,(read(pkey)||[]).filter(x=>x.uid!==l.uid))}
+   for(const mark of read(mkey)||[]){
+    try{await api('/api/attempts',{...mark,userId:user.id},'PATCH')}catch(e){if(e.status!==404)throw e}
+    write(mkey,(read(mkey)||[]).filter(x=>JSON.stringify(x)!==JSON.stringify(mark)));
+   }
+   status('Registro guardado.');
+  }catch(e){status('Sin conexión: los cambios quedan en este dispositivo y se envían al volver a entrar.')}
+ });
+}
+/* Aplica las etiquetas que aún no llegan al servidor */
+function applyMarks(){(read(key('marcas'))||[]).forEach(x=>{const a=H.log.find(l=>l.uid===x.uid)?.r[x.i];if(a){a.why=x.why;a.rep=x.rep}})}
+/* Causa del error y reporte de reactivo de una respuesta ya guardada */
+function annotate(l,i,change){
+ const a=l.r[i];Object.assign(a,change);
+ const mark={uid:l.uid,i,why:a.why||null,rep:a.rep?1:0};
+ [H.log.find(x=>x.uid===l.uid),S?.log?.uid===l.uid?S.log:null].forEach(x=>{if(x?.r[i])Object.assign(x.r[i],change)});
+ if(S?.log?.uid===l.uid)save();
+ const pending=read(key('pendientes'))||[],p=pending.find(x=>x.uid===l.uid);
+ if(p){Object.assign(p.r[i],change);write(key('pendientes'),pending)}
+ write(key('marcas'),[...(read(key('marcas'))||[]).filter(x=>!same(x,mark)),mark]);push();
 }
 async function load(){
  const user=U;loaded=false;status('Cargando historial…');
@@ -61,7 +82,7 @@ async function load(){
   const {attempts}=await api('/api/attempts?user='+user.id);
   if(U!==user)return;
   const pending=(read(key('pendientes'))||[]).filter(p=>!attempts.some(a=>a.uid===p.uid));
-  H.log=[...attempts,...pending];rebuild();
+  H.log=[...attempts,...pending];applyMarks();rebuild();
   if(!pending.length)status('Registro guardado.');
   loaded=true;if(view)route();
  }catch(e){loaded=true;status('No se pudo leer el historial: '+e.message)}
@@ -91,11 +112,12 @@ function enter(u){
 }
 function record(finished){
  if(!S||S.rec)return;const r=[];
- S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null,c:q.c,o:q.o,e:BYID.has(qid(q))?undefined:q.e||undefined,d:S.dk?.[i]?1:undefined})});
+ S.qs.forEach((q,i)=>{const a=S.a[i];if(a==null&&!S.timeout&&!finished)return;r.push({k:qid(q),m:q.m,g:q.g,ok:a===q.c?1:0,resp:a??null,c:q.c,o:q.o,e:BYID.has(qid(q))?undefined:q.e||undefined,d:S.dk?.[i]?1:undefined,s:S.tm?.[i]||0,bv:bankVersion()})});
  S.rec=true;save();
  if(!r.length)return;
  const at=new Date().toISOString();
  const l={uid:at.replace(/\W/g,'')+'-'+Math.random().toString(36).slice(2,8),at,name:S.name,n:r.filter(x=>x.ok).length,x:r.length,total:S.qs.length,done:!!finished||!!S.timeout,r};
+ S.log=l;save();
  H.log.push(l);rebuild();write(key('pendientes'),[...(read(key('pendientes'))||[]),l]);push();
 }
 /* Primero lo fallado, luego lo no visto, luego lo demás */
@@ -160,7 +182,7 @@ function daily(){
  return mix(out);
 }
 function start(name,qs,min,base){
- S={name:name.slice(0,40),qs,base,i:0,a:{},mk:{},dk:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
+ S={name:name.slice(0,40),qs,base,i:0,a:{},mk:{},dk:{},tm:{},end:Date.now()+min*60000,done:false};view='';save();draw();scrollTo(0,0);
 }
 function go(name,make,min,base){
  const qs=make();
@@ -265,53 +287,22 @@ function home(){
  $.replaceChildren(top,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),markAll(),cards,b.box,st);
  if(notice){b.box.append(el('p',notice,'err'));notice=''}
 }
-/* Exportación en Markdown: la lee cualquier IA. No incluye el nombre del usuario. */
-const PROMPT='Soy aspirante al IPN (área de Ingeniería y Ciencias Físico Matemáticas; mi meta es ESCOM). Estos son resultados de un simulador de práctica con preguntas no oficiales, que pueden tener errores. Analízalos: 1) resuelve cada pregunta fallada y avísame si la respuesta marcada como correcta está mal; 2) explica mi error probable; 3) agrupa mis puntos débiles y dime en qué orden estudiarlos; 4) hazme 5 preguntas nuevas, más difíciles, sobre lo más débil, sin darme las respuestas hasta que conteste. Las marcadas como duda son temas que no domino aunque haya acertado: explícamelos desde cero.';
 const BYID=new Map(Q.map(q=>[qid(q),q]));
-const quote=t=>String(t).replace(/\n/g,'\n> ');
-function summary(rows){
- const by={};rows.forEach(a=>{const k=a.m+' | '+label(a.m,a.g),b=by[k]||(by[k]=[0,0]);b[0]+=a.ok;b[1]++});
- return ['| Materia | Subtema | Aciertos | De |','|---|---|---|---|',...Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([k,[ok,v]])=>'| '+k+' | '+ok+' | '+v+' |')];
-}
-function item(n,x){
- const out=['### '+n+'. '+x.m+' · '+label(x.m,x.g)+(LEVEL[x.lv]?' · '+LEVEL[x.lv]:'')];
- if(x.p)out.push('Texto base:','> '+quote(x.p));
- out.push('> '+quote(x.t));
- if(x.o)out.push(...x.o.map((o,k)=>'- '+'ABCD'[k]+') '+o));
- out.push('**Mi respuesta:** '+(x.resp??'sin responder'),'**Correcta según el simulador:** '+(x.c??'no registrada'));
- if(x.d)out.push('**Marcada como duda:** sí');
- if(x.e)out.push('**Explicación del simulador:** '+x.e);
- return out.join('\n');
-}
-function examReport(s){
- return report(s.name,s.qs.map((q,i)=>({...q,resp:s.a[i]??null,ok:s.a[i]===q.c?1:0,d:s.dk?.[i]?1:0})));
-}
-function report(name,rows,extra=[]){
- const bad=rows.filter(x=>!x.ok),doubt=rows.filter(x=>x.ok&&x.d);
- return [PROMPT,'','## Examen: '+name,...extra,'Aciertos: '+(rows.length-bad.length)+' de '+rows.length,'',...summary(rows),'','## Preguntas falladas o sin responder ('+bad.length+')','',...bad.map((x,i)=>item(i+1,x)+'\n'),...doubtSection(doubt)].join('\n');
-}
-const doubtSection=l=>l.length?['## Acertadas pero marcadas como duda ('+l.length+')','',...l.map((x,i)=>item(i+1,x)+'\n')]:[];
-/* Historial: cada pregunta fallada una vez, las 80 más recientes */
-function historyReport(){
- const rows=H.log.flatMap(l=>l.r),miss=new Map();
- const toItem=a=>{const q=BYID.get(a.k);return {m:a.m,g:a.g,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,e:a.e??q?.e,c:a.c??q?.c,resp:a.resp,d:a.d,n:a.n}};
- rows.forEach(a=>{if(a.ok)return;const n=(miss.get(a.k)?.n||0)+1;miss.delete(a.k);miss.set(a.k,{...a,n})});
- const bad=[...miss.values()].reverse().slice(0,80).map(toItem);
- /* acertadas cuyo último intento quedó con duda */
- const doubt=[...new Map(rows.map(a=>[a.k,a])).values()].filter(a=>a.ok&&a.d).slice(-40).map(toItem);
- return [PROMPT,'','## Historial','Exámenes: '+H.log.length+' · Respuestas: '+rows.length+' · Aciertos: '+rows.filter(a=>a.ok).length,'',...summary(rows),'','## Preguntas falladas ('+bad.length+' de '+miss.size+')','',...bad.map((x,i)=>item(i+1,x)+'\nVeces fallada: '+x.n+'\n'),...doubtSection(doubt)].join('\n');
-}
-function saveMd(text,name){
- const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown'}));a.download=name+'.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function exporter(title,make,file){
- const box=el('div',null,'card'),msg=el('p','Pide la explicación aquí mismo, o copia o descarga el reporte para usar otra IA.'),row=el('div',null,'row');
- const download=()=>saveMd(make(),file+'-'+new Date().toLocaleDateString('en-CA'));
- row.append(el('button','Copiar reporte',null,async()=>{try{await navigator.clipboard.writeText(make());msg.textContent='Copiado. Pégalo en tu IA.'}catch(e){msg.textContent='No se pudo copiar: usa «Descargar».'}}),el('button','Descargar .md',null,download));
- box.append(el('strong',title),msg,row,aiBox('Explicar aquí con Gemini',make));return box;
-}
+/* Historial completo: cada pregunta una vez, con su último intento */
+const historyReport=mode=>merged(H.log,mode);
 /* Revisión: verde si fue correcta, rojo si fue incorrecta o quedó sin responder */
-function review(items){
+function tagger(l,i,x){
+ const box=el('div',null,'tagger'),paint=()=>{
+  const a=l.r[i],row=el('div',null,'row');
+  const toggle=(text,on,change)=>{const b=el('button',text,on?'primary':null,()=>{annotate(l,i,change);paint();box.querySelector('[data-t="'+text+'"]').focus({preventScroll:true})});b.setAttribute('aria-pressed',on);b.dataset.t=text;return b};
+  const parts=[];
+  if(!x.ok){const why=el('div',null,'row');for(const [k,n] of Object.entries(CAUSES))why.append(toggle(n,a.why===k,{why:a.why===k?null:k}));parts.push(el('p','¿Por qué fallaste?'),why)}
+  row.append(toggle('Reportar error en el reactivo',!!a.rep,{rep:a.rep?0:1}));
+  box.replaceChildren(...parts,row);
+ };
+ paint();return box;
+}
+function review(items,l){
  const map=el('div',null,'map'),list=el('div');
  items.forEach((x,i)=>{
   const ok=x.ok,state=ok?'Correcta':x.resp==null?'Sin responder':'Incorrecta',cls=ok?'good':'bad';
@@ -327,6 +318,7 @@ function review(items){
   });
   else d.append(el('p','Tu respuesta: '+(x.resp??'sin responder'),'choice '+cls),el('p','Correcta: '+(x.c??'no registrada'),'choice good'));
   if(x.e)d.append(el('p','Por qué: '+x.e));
+  if(l?.r[i])d.append(tagger(l,i,x));
   d.append(aiBox('Explícame esta pregunta',()=>questionPrompt(x)));
   const n=el('button',i+1,cls+(x.d?' dk':''),()=>d.scrollIntoView({behavior:'smooth'}));
   n.setAttribute('aria-label','Pregunta '+(i+1)+': '+state+(x.d?', marcada como duda':''));
@@ -337,7 +329,7 @@ function review(items){
 /* Reconstruye un intento guardado; el texto base y los datos que falten salen del banco */
 function restore(a){
  const same=Q.filter(q=>qid(q).slice(0,300)===a.k),q=same.find(q=>q.c===a.c)||same[0];
- return {m:a.m,g:a.g,ok:a.ok,resp:a.resp,d:a.d,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,lv:q?.lv,e:a.e??q?.e,c:a.c??q?.c,o:a.o??(q&&[...q.o].sort())};
+ return {k:a.k,s:a.s,why:a.why,rep:a.rep,bv:a.bv,m:a.m,g:a.g,ok:a.ok,resp:a.resp,d:a.d,t:q?q.t:a.k.slice(a.m.length+1),p:q?.p,lv:q?.lv,e:a.e??q?.e,c:a.c??q?.c,o:a.o??(q&&[...q.o].sort())};
 }
 const when=l=>new Date(l.at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
 /* Un .md por examen; la fecha y la hora en el nombre evitan que se encimen */
@@ -346,7 +338,6 @@ const fileName=l=>{
  const name=l.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
  return 'simulacro-'+d.toLocaleDateString('en-CA')+'-'+two(d.getHours())+two(d.getMinutes())+two(d.getSeconds())+'-'+name;
 };
-const attemptReport=l=>report(l.name,l.r.map(restore),['Fecha: '+when(l),...(l.x<l.total?['Respondidas: '+l.x+' de '+l.total]:[])]);
 /* uid de los exámenes marcados; null mientras no se está seleccionando */
 let picked=null;
 async function downloadPicked(logs,msg,btn){
@@ -385,8 +376,9 @@ function history_(){
  const list=el('div'),tools=el('div',null,'row'),msg=el('p'),logs=H.log.slice().reverse();
  const chosen=()=>logs.filter(l=>picked.has(l.uid));
  const down=el('button',null,null,()=>downloadPicked(chosen(),msg,down));
+ const join=el('button',null,null,()=>saveMd(merged(chosen()),'simulacro-consolidado-'+new Date().toLocaleDateString('en-CA')));
  const del=deleteButton(()=>'Borrar seleccionados ('+(picked?chosen().length:0)+')',()=>chosen().map(l=>l.uid),msg,()=>{picked=null;history_()});
- const update=()=>{const n=chosen().length;down.textContent='Descargar seleccionados ('+n+')';down.disabled=del.disabled=!n;del.reset()};
+ const update=()=>{const n=chosen().length;down.textContent='Descargar seleccionados ('+n+')';join.textContent='Consolidar en un .md ('+n+')';down.disabled=join.disabled=del.disabled=!n;del.reset()};
  logs.forEach(l=>{
   const b=el(picked?'label':'button',null,'attempt',picked?null:()=>{detail(l);scrollTo(0,0)});
   if(picked){
@@ -399,7 +391,7 @@ function history_(){
  });
  if(picked){
   const all=v=>{picked=new Set(v?logs.map(l=>l.uid):[]);history_()};
-  tools.append(el('button','Todos',null,()=>all(true)),el('button','Ninguno',null,()=>all(false)),down,del,el('button','Cancelar',null,()=>{picked=null;history_()}));
+  tools.append(el('button','Todos',null,()=>all(true)),el('button','Ninguno',null,()=>all(false)),down,join,del,el('button','Cancelar',null,()=>{picked=null;history_()}));
   update();
  }else if(logs.length)tools.append(el('button','Seleccionar para descargar o borrar',null,()=>{picked=new Set();history_()}));
  const st=el('p',sync);st.id='sync';
@@ -408,7 +400,7 @@ function history_(){
 function detail(l){
  setUrl('#/historial/'+l.uid);view='detail';
  const rows=l.r.map(restore),msg=el('p');
- $.replaceChildren(el('button','← Historial',null,()=>goUp('#/historial',history_)),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),rounds(l.name,rows,rows,l.x<l.total?'Repetir las respondidas':'Repetir este examen'),deleteButton(()=>'Borrar este examen',()=>[l.uid],msg,()=>goUp('#/historial',history_)),msg,...review(rows));
+ $.replaceChildren(el('button','← Historial',null,()=>goUp('#/historial',history_)),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),rounds(l.name,rows,rows,l.x<l.total?'Repetir las respondidas':'Repetir este examen'),deleteButton(()=>'Borrar este examen',()=>[l.uid],msg,()=>goUp('#/historial',history_)),msg,exporter('Analizar este examen con una IA',mode=>attemptReport(l,mode),fileName(l)),...review(rows,l));
 }
 function draw(){
  if(view)return;
@@ -438,11 +430,15 @@ function byLevel(){
 }
 function result(){
  record(true);
+ const l=H.log.find(x=>x.uid===S.log?.uid)||S.log;
  const rows=S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0}));
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0,q.m,label(q.m,q.g)]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Ver mis estadísticas',null,()=>{account();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(rows));
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Ver mis estadísticas',null,()=>{account();scrollTo(0,0)}),...(l?[exporter('Analizar este examen con una IA',mode=>attemptReport(l,mode),fileName(l))]:[]),el('h2','Revisión'),...review(rows,l));
 }
-setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
+setInterval(()=>{if(!U||!S||S.done)return;
+ /* tiempo por pregunta: solo cuenta mientras la pregunta está a la vista */
+ if(!view&&!document.hidden){S.tm||(S.tm={});S.tm[S.i]=(S.tm[S.i]||0)+1;save()}
+ if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
 const last=read('simipn:usuario'),entry=location.hash,state=history.state;
 if(last){enter(last);if(entry&&entry!=='#/'&&entry!=='#/nombres'){history.replaceState(state,'',entry);route()}}
 else{history.replaceState(null,'','#/nombres');login()}

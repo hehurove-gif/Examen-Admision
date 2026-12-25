@@ -2,6 +2,7 @@
 const MAX_USERS = 50;
 const MAX_BODY = 500_000;
 const MAX_ATTEMPTS = 3000;
+const CAUSES = ['concepto', 'calculo', 'lectura', 'mala'];
 
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
@@ -55,6 +56,10 @@ async function saveAttempt(request, env) {
     o: Array.isArray(x.o) ? x.o.slice(0, 4).map((o) => String(o).slice(0, 200)) : undefined,
     e: typeof x.e === 'string' ? x.e.slice(0, 500) : undefined,
     d: x.d ? 1 : undefined,
+    s: Number.isInteger(x.s) && x.s >= 0 ? Math.min(x.s, 86_400) : undefined,
+    why: CAUSES.includes(x.why) ? x.why : undefined,
+    rep: x.rep ? 1 : undefined,
+    bv: typeof x.bv === 'string' ? x.bv.slice(0, 20) : undefined,
   }));
   const correct = answers.reduce((sum, x) => sum + x.ok, 0);
 
@@ -77,6 +82,20 @@ async function listAttempts(url, env) {
       total: r.total, done: !!r.done, r: JSON.parse(r.answers),
     })),
   });
+}
+
+// Etiqueta una respuesta guardada: causa del error y reporte del reactivo
+async function markAnswer(request, env) {
+  const data = await body(request);
+  const valid = Number.isInteger(data?.userId) && typeof data.uid === 'string' && data.uid.length <= 60 &&
+    Number.isInteger(data.i) && data.i >= 0 && data.i < 200 && (data.why === null || CAUSES.includes(data.why));
+  if (!valid) return fail('Etiqueta no válida.');
+  const path = `$[${data.i}]`;
+  const result = await env.DB.prepare(
+    'UPDATE attempts SET answers = json_set(answers, ?, ?, ?, ?) WHERE user_id = ? AND uid = ? AND json_array_length(answers) > ?'
+  ).bind(`${path}.why`, data.why, `${path}.rep`, data.rep ? 1 : 0, data.userId, data.uid, data.i).run();
+  if (!result.meta.changes) return fail('Ese intento no existe.', 404);
+  return json({ ok: true });
 }
 
 // Borra intentos de un usuario; D1 admite hasta 100 parámetros por consulta
@@ -145,6 +164,7 @@ export default {
       if (route === 'POST /api/users') return await createUser(request, env);
       if (route === 'GET /api/attempts') return await listAttempts(url, env);
       if (route === 'POST /api/attempts') return await saveAttempt(request, env);
+      if (route === 'PATCH /api/attempts') return await markAnswer(request, env);
       if (route === 'DELETE /api/attempts') return await deleteAttempts(request, env);
       if (route === 'POST /api/ai') return await explain(request, env);
       return fail('No encontrado.', 404);

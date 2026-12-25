@@ -27,7 +27,7 @@ GROUP BY u.id, materia, tema ORDER BY 1.0 * aciertos / intentos;
 ```
 
 
-Cada examen mezcla 30 % de preguntas fáciles, 50 % medias y 20 % difíciles (cuando los temas elegidos lo permiten). Los niveles están en `public/niveles.js` y en el sexto campo de cada línea de `reactivos*.js` (las demás explicaciones están en `public/explicaciones.js`, por `hid(materia|texto)`: si cambias el texto de una pregunta, actualiza su clave); las variantes difíciles sin límite, en `public/generadores-dificiles.js`. El resultado y el historial se exportan en Markdown para analizarlos con cualquier IA.
+Cada examen mezcla 30 % de preguntas fáciles, 50 % medias y 20 % difíciles (cuando los temas elegidos lo permiten). Los niveles están en `public/niveles.js` y en el sexto campo de cada línea de `reactivos*.js` (las demás explicaciones están en `public/explicaciones.js`, por `hid(materia|texto)`: si cambias el texto de una pregunta, actualiza su clave); las variantes difíciles sin límite, en `public/generadores-dificiles.js`. El resultado y el historial se exportan en Markdown (`public/exportar.js`): «Descargar datos» da solo el frontmatter YAML y todas las preguntas; «Copiar con prompt» agrega las instrucciones según el modo (auditoría, dudas o repaso). Cada pregunta lleva `question_id`, estado, duda, segundos, causa del error y veces fallada. En Historial se pueden consolidar varios exámenes en un solo archivo.
 
 ## Vueltas
 
