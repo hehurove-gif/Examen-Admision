@@ -102,7 +102,6 @@ label.attempt{border:1px solid var(--line);border-radius:10px;padding:8px 12px;b
 .pick{display:flex;flex-direction:column;flex:1;min-width:140px;font-size:.85em}
 select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
 details.review summary{cursor:pointer;list-style:none}details.review summary::-webkit-details-marker{display:none}
-#preguntas{scroll-margin-top:12px}
 .area-head span.diff,.area-head span.none{flex:none}
 .marks{margin:0 0 12px}
 .option{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}.option input{flex:none;width:20px;height:20px;accent-color:var(--ac)}
@@ -116,7 +115,6 @@ details.review summary{cursor:pointer;list-style:none}details.review summary::-w
 .clear{border-color:var(--warn);background:var(--warn-bg);color:var(--warn);font-weight:600}
 @media (hover:hover){button.clear:hover{border-color:var(--warn);filter:brightness(1.08)}}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{flex:1 0 auto;white-space:nowrap}
-.jump{display:flex;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 .jump button{flex:1 0 auto;padding:8px 6px;white-space:nowrap}
 .anchor{scroll-margin-top:68px}
-#preguntas{scroll-margin-top:68px}

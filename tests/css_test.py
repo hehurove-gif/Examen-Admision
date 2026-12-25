@@ -71,6 +71,7 @@ def main():
                 page.click('text=Ver mis estadísticas'); check('cuenta')
                 page.locator('summary').first.click(); page.locator('.subject .more').first.click()
                 page.locator('table .link').first.click(); page.locator('details.review summary').first.click(); check('preguntas')
+                page.click('text=← Cuenta')
                 page.click('text=Historial de exámenes'); check('historial')
                 page.click('text=Seleccionar para'); check('seleccion')
                 page.click('text=Cancelar'); page.locator('.attempt').first.click(); check('detalle')

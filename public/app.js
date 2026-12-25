@@ -33,7 +33,7 @@ const level=lv=>diff(lv*50,LEVEL[lv][0].toUpperCase()+LEVEL[lv].slice(1)+' ·');
 function subject(m,rest){const e=el('span',null,'with-icon');e.append(icon(m),el('span',rest?m+' · '+rest:m));return e}
 function scale(){const e=el('div',null,'scale');e.append(el('span','Dificultad: 0 fácil'),el('i'),el('span','100 difícil'));return e}
 /* Estado por usuario: S = examen en curso, H = historial (la fuente es D1; aquí solo caché y pendientes) */
-let U=null,S=null,H={q:{},log:[]},view='',sync='';
+let U=null,S=null,H={q:{},log:[]},view='',sync='',loaded=false;
 const key=k=>'simipn:'+U.id+':'+k;
 const save=()=>write(key('examen'),S);
 async function api(path,body,method='POST'){
@@ -55,7 +55,7 @@ async function push(){
  }catch(e){status('Sin conexión: los intentos quedan en este dispositivo y se envían al volver a entrar.')}
 }
 async function load(){
- const user=U;status('Cargando historial…');
+ const user=U;loaded=false;status('Cargando historial…');
  await push();
  try{
   const {attempts}=await api('/api/attempts?user='+user.id);
@@ -63,11 +63,11 @@ async function load(){
   const pending=(read(key('pendientes'))||[]).filter(p=>!attempts.some(a=>a.uid===p.uid));
   H.log=[...attempts,...pending];rebuild();
   if(!pending.length)status('Registro guardado.');
-  if(view==='home')home();else if(view==='history')history_();else if(view==='account')account();
- }catch(e){status('No se pudo leer el historial: '+e.message)}
+  loaded=true;if(view)route();
+ }catch(e){loaded=true;status('No se pudo leer el historial: '+e.message)}
 }
 async function login(){
- view='login';U=null;S=null;picked=null;
+ setUrl('#/nombres');view='login';U=null;S=null;picked=null;
  const msg=el('p','Cargando nombres…'),list=el('div',null,'row'),form=el('form',null,'row'),input=el('input');
  input.placeholder='Tu nombre o apodo';input.maxLength=30;input.required=true;
  const btn=el('button','Entrar como nuevo');btn.type='submit';form.append(input,btn);
@@ -87,7 +87,7 @@ function enter(u){
  S=read(key('examen'));if(S&&!S.qs)S=null;
  const p=read(key('prefs'))||{};
  sel=new Set((p.sel||[]).map(k=>{const [m,g]=k.split('|');return m+'|'+code(m,g)}).filter(k=>{const [m,g]=k.split('|');return NAMES[m]?.[g]&&has(m,g)}));cfg=p.cfg||{n:20,min:26};open=new Set();
- H={q:{},log:read(key('pendientes'))||[]};rebuild();home();load();
+ H={q:{},log:read(key('pendientes'))||[]};rebuild();loaded=false;history.replaceState(null,'','#/');home();load();
 }
 function record(finished){
  if(!S||S.rec)return;const r=[];
@@ -254,7 +254,7 @@ function markAll(){
  return row;
 }
 function home(){
- view='home';
+ setUrl('#/');view='home';
  const row=el('div',null,'actions');
  if(S&&!S.done)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
  row.append(el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)));
@@ -380,7 +380,7 @@ function deleteButton(text,uids,msg,after){
  return b;
 }
 function history_(){
- view='history';
+ setUrl('#/historial');view='history';
  const list=el('div'),tools=el('div',null,'row'),msg=el('p'),logs=H.log.slice().reverse();
  const chosen=()=>logs.filter(l=>picked.has(l.uid));
  const down=el('button',null,null,()=>downloadPicked(chosen(),msg,down));
@@ -402,15 +402,16 @@ function history_(){
   update();
  }else if(logs.length)tools.append(el('button','Seleccionar para descargar o borrar',null,()=>{picked=new Set();history_()}));
  const st=el('p',sync);st.id='sync';
- $.replaceChildren(el('button','← Cuenta',null,()=>{picked=null;account();scrollTo(0,0)}),el('h1','Historial de exámenes'),st,tools,msg,logs.length?list:el('p','Todavía no hay exámenes guardados.'));
+ $.replaceChildren(el('button','← Cuenta',null,()=>{picked=null;goUp('#/cuenta',account)}),el('h1','Historial de exámenes'),st,tools,msg,logs.length?list:el('p','Todavía no hay exámenes guardados.'));
 }
 function detail(l){
- view='detail';
+ setUrl('#/historial/'+l.uid);view='detail';
  const rows=l.r.map(restore),msg=el('p');
- $.replaceChildren(el('button','← Historial',null,()=>{history_();scrollTo(0,0)}),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),rounds(l.name,rows,rows,l.x<l.total?'Repetir las respondidas':'Repetir este examen'),deleteButton(()=>'Borrar este examen',()=>[l.uid],msg,()=>{history_();scrollTo(0,0)}),msg,...review(rows));
+ $.replaceChildren(el('button','← Historial',null,()=>goUp('#/historial',history_)),el('h1',l.name),el('p',when(l)+' · '+l.n+' de '+l.x+' correctas'+(l.x<l.total?' · respondiste '+l.x+' de '+l.total:'')),rounds(l.name,rows,rows,l.x<l.total?'Repetir las respondidas':'Repetir este examen'),deleteButton(()=>'Borrar este examen',()=>[l.uid],msg,()=>goUp('#/historial',history_)),msg,...review(rows));
 }
 function draw(){
  if(view)return;
+ setUrl('#/examen');
  if(S.done)return result();
  const i=S.i,q=S.qs[i],N=S.qs.length,h=el('header'),c=el('div',null,'card question');
  c.style.setProperty('--c',COLORS[q.m]);
@@ -441,5 +442,6 @@ function result(){
  $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Ver mis estadísticas',null,()=>{account();scrollTo(0,0)}),exporter('Analizar este examen con una IA',()=>examReport(S),'simulacro'),el('h2','Revisión'),...review(rows));
 }
 setInterval(()=>{if(!U||!S||S.done)return;if(!left()){S.done=true;S.timeout=true;record(true);draw();return}const k=document.getElementById('clk');if(k)k.textContent=clock()},1000);
-const last=read('simipn:usuario');
-last?enter(last):login();
+const last=read('simipn:usuario'),entry=location.hash,state=history.state;
+if(last){enter(last);if(entry&&entry!=='#/'&&entry!=='#/nombres'){history.replaceState(state,'',entry);route()}}
+else{history.replaceState(null,'','#/nombres');login()}

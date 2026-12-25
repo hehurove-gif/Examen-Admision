@@ -40,3 +40,4 @@ El botón de usuario abre **Cuenta** (`public/cuenta.js`): winrate por materia, 
 Desde el historial se pueden borrar exámenes (uno o varios). Las no respondidas se cuentan aparte y, por defecto, no bajan el winrate de **Cuenta**.
 
 Pruebas de CSS (encimados, desbordes, botones chicos y contraste, de 320 a 1280 px): `python3 tests/css_test.py`.
+Pruebas de navegación (Atrás, Adelante y recargar): `python3 tests/nav_test.py`. Las pantallas y sus direcciones están en `public/rutas.js`.

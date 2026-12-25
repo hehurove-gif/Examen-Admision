@@ -36,7 +36,19 @@ function rate(s){const e=el('span',s?pct(s)+' %':'—',s?'diff':'none');if(s)e.s
 const tally=s=>el('small',s?s.ok+' bien · '+(s.v-s.ok)+(acc.blank?' sin acertar':' mal'):'sin intentos');
 const inScope=(a,s)=>!s||a.m===s.m&&(!s.area||areaOf(a.m,a.g)===s.area)&&(!s.g||code(a.m,a.g)===s.g);
 const scopeName=s=>!s?'Todas las materias':[s.m,s.g?label(s.m,s.g):s.area].filter(Boolean).join(' · ');
-function see(scope){acc.scope=scope;acc.filter='all';acc.shown=20;account();document.getElementById('preguntas').scrollIntoView({block:'start'})}
+function see(scope,filter='all'){acc.scope=scope;acc.filter=filter;questionsView();scrollTo(0,0)}
+/* El filtro va en la dirección: Atrás deshace el último filtro */
+function questionsHash(){
+ const p=new URLSearchParams({f:acc.filter}),s=acc.scope;
+ if(s){p.set('m',s.m);if(s.area)p.set('tema',s.area);if(s.g)p.set('sub',s.g)}
+ return '#/preguntas?'+p;
+}
+function questionsView(){
+ setUrl(questionsHash());view='questions';acc.shown=20;
+ const top=el('div',null,'row who');
+ top.append(el('button','← Cuenta',null,()=>goUp('#/cuenta',account)),el('button','Inicio',null,()=>{home();scrollTo(0,0)}));
+ $.replaceChildren(top,el('h1','Tus preguntas'),questionList(questions()));
+}
 const link=(text,scope)=>el('button',text,'link',()=>see(scope));
 
 function tiles(total,rows){
@@ -109,17 +121,17 @@ function questionCard({a,v,ok}){
  return d;
 }
 function questionList(all){
- const box=el('div');box.id='preguntas';
+ const box=el('div');
  const draw=()=>{
   const mine=all.filter(x=>inScope(x.a,acc.scope));
   const groups={bad:['Mal',x=>!x.a.ok&&!blank(x.a)],blank:['No respondidas',x=>blank(x.a)],good:['Bien',x=>x.a.ok],doubt:['Con duda',x=>x.a.d],all:['Todas',()=>true]};
   const tabs=el('div',null,'tabs');
   for(const [k,[n,f]] of Object.entries(groups)){
-   const b=el('button',n+' ('+mine.filter(f).length+')',acc.filter===k?'primary':null,()=>{acc.filter=k;acc.shown=20;draw();box.querySelector('[aria-pressed=true]').focus({preventScroll:true})});
+   const b=el('button',n+' ('+mine.filter(f).length+')',acc.filter===k?'primary':null,()=>{const y=scrollY;acc.filter=k;questionsView();scrollTo(0,y);$.querySelector('[aria-pressed=true]').focus({preventScroll:true})});
    b.setAttribute('aria-pressed',acc.filter===k);tabs.append(b);
   }
   const where=el('div',null,'scope');where.append(el('strong',scopeName(acc.scope)));
-  if(acc.scope)where.append(el('button','✕ Quitar filtro','clear',()=>{acc.scope=null;draw()}));
+  if(acc.scope)where.append(el('button','✕ Quitar filtro','clear',()=>{acc.scope=null;questionsView()}));
   const list=mine.filter(groups[acc.filter][1]);
   box.replaceChildren(where,tabs,el('p','Cuenta tu último intento de cada pregunta. Toca una para ver la respuesta.'),...list.slice(0,acc.shown).map(questionCard));
   if(!list.length)box.append(el('p','No hay preguntas en este filtro.'));
@@ -130,12 +142,13 @@ function questionList(all){
 /* Atajos para no recorrer toda la página */
 function jumps(){
  const nav=el('nav',null,'jump');nav.setAttribute('aria-label','Secciones de la cuenta');
- [['materias','Materias'],['peores','Peor winrate'],['preguntas','Preguntas']].forEach(([id,t])=>nav.append(el('button',t,null,()=>document.getElementById(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))));
+ [['materias','Materias'],['peores','Peor winrate']].forEach(([id,t])=>nav.append(el('button',t,null,()=>document.getElementById(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))));
+ nav.append(el('button','Preguntas',null,()=>see(null,'bad')));
  return nav;
 }
 const heading=(id,text)=>{const h=el('h2',text,'anchor');h.id=id;return h};
 function account(){
- view='account';acc.blank=read(key('sinresponder'))===true;
+ setUrl('#/cuenta');view='account';acc.blank=read(key('sinresponder'))===true;
  const {by,total}=stats(),rows=questions(),st=el('p',sync);st.id='sync';
  const top=el('div',null,'row who');
  top.append(el('button','← Inicio',null,()=>{home();scrollTo(0,0)}),el('button','Cambiar de nombre',null,()=>{write('simipn:usuario',null);login()}));
@@ -149,6 +162,6 @@ function account(){
  const cards=el('div',null,'cards');SUBJECTS.forEach(m=>cards.append(statCard(m,by)));
  $.append(cards,
   heading('peores','Temas con peor winrate'),el('p','Con pocos intentos, toma el porcentaje como pista.'),ranking(by),
-  el('h2','Tus preguntas','anchor'),questionList(rows),
+  el('button','Ver mis preguntas (bien, mal y con duda)','primary wide',()=>see(null,'bad')),
   exporter('Analizar todo mi historial con una IA',historyReport,'historial'));
 }
