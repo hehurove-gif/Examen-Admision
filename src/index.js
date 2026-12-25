@@ -113,6 +113,7 @@ async function deleteAttempts(request, env) {
 
 // Explicaciones con Gemini. La key es el secreto GEMINI_API_KEY; GEMINI_MODEL es opcional
 const MODEL = 'gemini-3.8-flash';
+const BACKUP = 'gemini-3.5-flash-lite'; // si el principal está saturado
 const SYSTEM = 'Eres un tutor para el examen de admisión del IPN. Responde en español, claro y paso a paso. ' +
   'Escribe las fórmulas en texto plano con símbolos Unicode, sin LaTeX ni tablas.';
 
@@ -128,20 +129,26 @@ async function explain(request, env) {
   // al pegar la key o el modelo es fácil que se cuelen espacios o saltos de línea
   const key = env.GEMINI_API_KEY.trim();
   const name = env.GEMINI_MODEL?.trim() || MODEL;
-  const model = encodeURIComponent(name);
+  // saturado (500 o 503): se repite una vez y después se prueba el modelo de respaldo
+  const tries = [name, name, BACKUP];
+  const signal = AbortSignal.timeout(120_000);
   let response;
   try {
-    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-        // los modelos 3.x razonan de más por defecto y tardan; «low» responde antes
-        ...(name.startsWith('gemini-3') && { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }),
-      }),
-      signal: AbortSignal.timeout(120_000),
-    });
+    for (const [n, model] of tries.entries()) {
+      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+          // los modelos 3.x razonan de más por defecto y tardan; «low» responde antes
+          ...(model.startsWith('gemini-3') && { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }),
+        }),
+        signal,
+      });
+      if (![500, 503].includes(response.status) || n === tries.length - 1) break;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
   } catch (error) {
     console.error(error);
     if (error.name === 'TimeoutError') return fail('Gemini tardó más de 2 minutos. Inténtalo de nuevo.', 504);
@@ -153,6 +160,7 @@ async function explain(request, env) {
   if (!response.ok) {
     console.error('Gemini', response.status, result?.error?.message);
     if (response.status === 429) return fail('Se agotó la cuota de Gemini por ahora. Inténtalo más tarde.', 429);
+    if ([500, 503].includes(response.status)) return fail('Gemini está saturado en este momento. Inténtalo en unos minutos.', 503);
     return fail(`Gemini rechazó la solicitud (${response.status}): ${result?.error?.message || 'sin detalle'}`, 502);
   }
   const candidate = result?.candidates?.[0];
