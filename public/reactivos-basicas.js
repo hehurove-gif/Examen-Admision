@@ -82,7 +82,7 @@ addBank('Biología', String.raw`
 1.5.2|¿Dónde ocurre normalmente la fecundación humana?|En las trompas de Falopio|En el útero|En el ovario|En la vagina
 1.5.3|¿Qué método ayuda a prevenir infecciones de transmisión sexual además del embarazo?|El condón|La píldora|El dispositivo intrauterino|El implante
 1.5.4|¿Cuál es un método anticonceptivo hormonal?|El implante subdérmico|El condón|El diafragma|La vasectomía
-1.6.2|¿Cuál es el orden correcto de mayor a menor?|reino, phylum, clase, orden|phylum, reino, orden, clase|clase, orden, phylum, reino|reino, clase, phylum, orden
+1.6.2|¿Cuál es el orden correcto de las categorías taxonómicas, de mayor a menor?|reino, phylum, clase, orden|phylum, reino, orden, clase|clase, orden, phylum, reino|reino, clase, phylum, orden
 1.6.3|¿A qué reino pertenecen los hongos?|Fungi|Plantae|Monera|Protista
 1.6.4|Se dice que México es megadiverso porque:|alberga una gran proporción de las especies del planeta|es el país más grande|tiene un solo ecosistema|no tiene especies en riesgo
 1.6.5|Una especie endémica es la que:|vive de forma natural solo en una región|se ha extinguido|fue traída de otro continente|habita en todo el mundo

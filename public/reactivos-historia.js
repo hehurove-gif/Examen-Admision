@@ -11,18 +11,18 @@ addBank('Historia y entorno', String.raw`
 1.5.3|La nacionalización de la banca en México se decretó en 1982 con:|José López Portillo|Lázaro Cárdenas|Miguel Alemán|Carlos Salinas
 1.5.4|El partido que gobernó México de forma ininterrumpida hasta 2000 fue el:|PRI (antes PNR y PRM)|PAN|PRD|Partido Comunista
 1.5.5|El movimiento estudiantil reprimido en Tlatelolco ocurrió en:|1968|1958|1985|1994
-1.6.2|Una medida del neoliberalismo en México fue:|la privatización de empresas públicas|la expropiación petrolera|el reparto agrario cardenista|el control estatal de todos los precios
+1.6.2|¿En qué gobierno se privatizaron Telmex y la banca?|Carlos Salinas de Gortari|Lázaro Cárdenas|Adolfo López Mateos|Luis Echeverría
 1.6.4|La globalización económica implica:|mayor integración de mercados y capitales entre países|cerrar las fronteras comerciales|eliminar la tecnología|producir solo para consumo local
 2.1.1|En el materialismo histórico, la superestructura comprende:|las instituciones jurídicas, políticas e ideas|las máquinas y materias primas|solo la fuerza de trabajo|el clima y el territorio
 2.1.2|En el modo de producción feudal, la relación principal era entre:|señores y siervos|burgueses y obreros|amos y esclavos|Estado y comunas socialistas
 2.1.3|El orden típico de las fases del ciclo económico es:|auge, recesión, depresión y recuperación|depresión, auge, recuperación y recesión|recuperación, depresión, auge y recesión|recesión, auge, depresión y recuperación
 2.2.2|La Segunda Guerra Mundial inició en 1939 con:|la invasión alemana a Polonia|el ataque a Pearl Harbor|la caída del Muro de Berlín|el asesinato de Francisco Fernando
 2.3.1|Tras 1945, el mundo quedó dividido principalmente en bloques liderados por:|Estados Unidos y la Unión Soviética|Francia y España|China y Japón|Alemania e Italia
-2.3.2|El Tratado de Libre Comercio de América del Norte entró en vigor en:|1994|1982|2000|1968
+2.3.2|El acuerdo de 1944 que creó el FMI y el Banco Mundial fue el de:|Bretton Woods|Versalles|Yalta|Maastricht
 2.3.3|El organismo creado en 1945 para mantener la paz internacional es la:|ONU|OTAN|OPEP|OMC
 2.4.1|El desarrollo económico, a diferencia del crecimiento, incluye:|mejoras en el bienestar y la calidad de vida|solo el aumento del PIB|solo más población|únicamente más exportaciones
 2.4.2|El aumento generalizado y sostenido de precios se llama:|inflación|deflación|devaluación|recesión
-2.5.1|¿Qué objetivo tenía el modelo ISI aplicado en México a mediados del siglo XX?|producir en el país lo que antes se importaba|importar todo lo posible|eliminar la industria nacional|privatizar la banca
+2.5.1|En una economía de planificación central, las principales decisiones de producción las toma:|el Estado|el mercado mediante precios libres|cada consumidor por separado|los bancos extranjeros
 2.5.3|El desarrollo estabilizador en México logró:|crecimiento con baja inflación y tipo de cambio fijo|una deuda cero permanente|la igualdad total del ingreso|inflación anual de tres dígitos
 2.6.1|Los factores clásicos de la producción son:|tierra, trabajo y capital|oferta, demanda y precio|dinero, banco y crédito|importación, exportación y arancel
 2.6.2|La industria manufacturera pertenece al sector:|secundario|primario|terciario|informal únicamente

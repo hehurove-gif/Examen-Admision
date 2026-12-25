@@ -100,7 +100,7 @@ const B = {
 ["Elige el uso correcto de la coma.","Luis, trae el cuaderno.","Luis trae, el cuaderno de ayer.","El perro de Ana, ladra mucho.","Compré pan, y, leche."],
 ["Conector adecuado: «Estudió mucho; ___, no logró terminar a tiempo».","sin embargo","por lo tanto","además","es decir"],
 ["¿Qué palabra está mal escrita?","exhuberante","exhibir","exhalar","exhortar"],
-["Parónimos: «El juez dictó la ___».","sentencia","sentensia","sentienda","asentencia"],
+["Parónimos: «El ladrón fue sorprendido en ___ delito».","flagrante","fragante","fragmente","flagelante"],
 ["¿Qué opción es una oración compuesta subordinada?","Saldremos cuando deje de llover.","Saldremos mañana temprano.","Llueve mucho.","Ana y Luis salieron."],
 ["En una cita textual de un autor se deben usar:","comillas y la referencia","solo mayúsculas","paréntesis sin referencia","puntos suspensivos al inicio y al final"],
 ["La parte de un ensayo donde se presenta la tesis es:","la introducción","la bibliografía","el anexo","el índice"],
