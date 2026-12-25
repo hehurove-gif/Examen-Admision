@@ -4,7 +4,7 @@ const MODES={
  dudas:['Explicar solo dudas','Las preguntas listadas son las que marqué como duda. Explícame cada tema desde cero (toma en cuenta error_cause si aparece), resuelve la pregunta paso a paso y avísame si la respuesta marcada como correcta está mal. Al final hazme una pregunta de comprobación por tema, sin darme la respuesta hasta que conteste.'],
  repaso:['Generar examen de repaso','Con las preguntas que fallé o marqué como duda, hazme un examen nuevo de 10 preguntas de opción múltiple (4 opciones), priorizando los subtemas con menos aciertos, los que más veces he fallado y los de error_cause nada, formula o concepto. No repitas las preguntas originales ni me des las respuestas hasta que conteste todas.']
 };
-const INTRO='Soy aspirante al IPN (área de Ingeniería y Ciencias Físico Matemáticas; mi meta es ESCOM). Estos son resultados de un simulador de práctica con preguntas no oficiales, que pueden tener errores. ';
+const INTRO='Soy aspirante al IPN (área de Ingeniería y Ciencias Físico Matemáticas; mi meta es ESCOM). Estos son resultados de un simulador de práctica con preguntas no oficiales, que pueden tener errores. Las opciones con [descartada] son las que eliminé porque creí que eran incorrectas: parte de lo que ya sabía, no desde cero; explica por qué las que quedaban en duda no son correctas y, si descarté la correcta, corrige esa idea primero. ';
 /* [botón, qué significa en el reporte para la IA] */
 const CAUSES={
  nada:['No sé nada del tema','no conozco el tema: hay que explicarlo desde cero'],
@@ -33,7 +33,7 @@ function item(n,x,meta){
  if(meta)out.push(...meta);
  if(x.p)out.push('Texto base:','> '+quote(x.p));
  out.push('> '+quote(x.t));
- if(x.o)out.push(...x.o.map((o,k)=>'- '+'ABCD'[k]+') '+o));
+ if(x.o)out.push(...x.o.map((o,k)=>'- '+'ABCD'[k]+') '+o+(x.no?.includes(o)?' [descartada]':'')));
  out.push('**Mi respuesta:** '+(x.resp??'sin responder'),'**Correcta según el simulador:** '+(x.c??'no registrada'));
  if(!meta&&x.d)out.push('**Marcada como duda:** sí');
  if(x.e)out.push('**Explicación del simulador:** '+x.e);
@@ -46,7 +46,7 @@ function failures(until){
  return {q,s};
 }
 function metaLines(x,f){
- const out=['- question_id: '+questionId(x),'- status: '+statusOf(x),'- flagged_doubt: '+!!x.d,'- time_spent_sec: '+(x.s??'null')+(x.s>SLOW?' # lento':''),'- error_cause: '+(x.why?x.why+' # '+causeText(x.why):'null'),'- reported: '+!!x.rep,'- times_failed: '+(f.q.get(x.k)||0),'- subtopic_times_failed: '+(f.s.get(x.m+'|'+code(x.m,x.g))||0)];
+ const out=['- question_id: '+questionId(x),'- status: '+statusOf(x),'- flagged_doubt: '+!!x.d,'- time_spent_sec: '+(x.s??'null')+(x.s>SLOW?' # lento':''),'- error_cause: '+(x.why?x.why+' # '+causeText(x.why):'null'),'- reported: '+!!x.rep,'- discarded_options: '+(x.no?.length||0),'- times_failed: '+(f.q.get(x.k)||0),'- subtopic_times_failed: '+(f.s.get(x.m+'|'+code(x.m,x.g))||0)];
  if(x.seen)out.push('- times_seen: '+x.seen);
  return out;
 }

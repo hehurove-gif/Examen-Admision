@@ -59,6 +59,7 @@ async function saveAttempt(request, env) {
     s: Number.isInteger(x.s) && x.s >= 0 ? Math.min(x.s, 86_400) : undefined,
     why: CAUSES.includes(x.why) ? x.why : undefined,
     rep: x.rep ? 1 : undefined,
+    no: Array.isArray(x.no) ? x.no.slice(0, 4).map((o) => String(o).slice(0, 200)) : undefined,
     bv: typeof x.bv === 'string' ? x.bv.slice(0, 20) : undefined,
   }));
   const correct = answers.reduce((sum, x) => sum + x.ok, 0);

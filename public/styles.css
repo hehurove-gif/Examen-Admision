@@ -127,3 +127,5 @@ details.review summary{cursor:pointer;list-style:none}details.review summary::-w
 .md pre{white-space:pre-wrap}.md code{font-family:ui-monospace,monospace}
 .mine{font-weight:600}.wait{color:var(--muted)}
 .tagger .row{margin-top:8px}.card>.pick{margin-bottom:10px}
+.opt{display:flex;gap:8px;margin:10px 0}.opt .op{margin:0;min-width:0}.drop{flex:none;width:44px;padding:0}
+.opt.off .op{opacity:.55;border-style:dashed}.opt.off .op span{text-decoration:line-through}

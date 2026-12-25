@@ -52,4 +52,4 @@ function aiBox(label,make){
  chat.paint();return box;
 }
 /* Una sola pregunta del historial o de la revisión */
-const questionPrompt=x=>['Soy aspirante al IPN. Explícame paso a paso esta pregunta de un simulador de práctica no oficial: cómo se resuelve, por qué es correcta la opción correcta y, si fallé, cuál fue mi error probable. Si indico la causa de mi error, enfoca la explicación en ella. Si la respuesta marcada como correcta está mal, dímelo.','',item(1,x),...(x.why?['**Causa de mi error:** '+causeText(x.why)]:[])].join('\n');
+const questionPrompt=x=>['Soy aspirante al IPN. Explícame paso a paso esta pregunta de un simulador de práctica no oficial: cómo se resuelve, por qué es correcta la opción correcta y, si fallé, cuál fue mi error probable. Si indico la causa de mi error, enfoca la explicación en ella. Las opciones con [descartada] las eliminé por creerlas incorrectas: parte de lo que ya sabía y, si descarté la correcta, corrige esa idea. Si la respuesta marcada como correcta está mal, dímelo.','',item(1,x),...(x.why?['**Causa de mi error:** '+causeText(x.why)]:[])].join('\n');
