@@ -1,6 +1,6 @@
 const $=document.getElementById('app');
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const Q=[];for(const [m,l] of Object.entries(B))l.forEach((r,k)=>{let [t,...o]=r,p='';if(/^T\d+\|/.test(t)){const i=t.indexOf('|');p=T[t.slice(0,i)];t=t.slice(i+1)}Q.push({m,g:G[m][k],t,p,c:o[0],o,e:X[m]?.[k]||'',lv:X[m]?.[k]?2:MEDIA.has(hid(m+'|'+r[0]))?1:0})});
+const Q=[];for(const [m,l] of Object.entries(B))l.forEach((r,k)=>{let [t,...o]=r,p='';if(/^T\d+\|/.test(t)){const i=t.indexOf('|');p=T[t.slice(0,i)];t=t.slice(i+1)}Q.push({m,g:G[m][k],t,p,c:o[0],o,e:X[m]?.[k]||EXP[hid(m+'|'+r[0])]||'',lv:X[m]?.[k]?2:MEDIA.has(hid(m+'|'+r[0]))?1:0})});
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* Temas: los del temario oficial (temario.js); cada uno usa el banco fijo y, si hay, un generador */
