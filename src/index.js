@@ -105,21 +105,29 @@ async function explain(request, env) {
     messages.at(-1).role === 'user';
   if (!valid) return fail('La conversación no es válida o ya es demasiado larga.');
 
-  const model = encodeURIComponent(env.GEMINI_MODEL || MODEL);
+  // al pegar la key o el modelo es fácil que se cuelen espacios o saltos de línea
+  const key = env.GEMINI_API_KEY.trim();
+  const name = env.GEMINI_MODEL?.trim() || MODEL;
+  const model = encodeURIComponent(name);
   let response;
   try {
     response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
         contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+        // los modelos 3.x razonan de más por defecto y tardan; «low» responde antes
+        ...(name.startsWith('gemini-3') && { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } }),
       }),
       signal: AbortSignal.timeout(120_000),
     });
   } catch (error) {
     console.error(error);
-    return fail('Gemini no respondió a tiempo. Inténtalo de nuevo.', 504);
+    if (error.name === 'TimeoutError') return fail('Gemini tardó más de 2 minutos. Inténtalo de nuevo.', 504);
+    // el detalle puede citar la key si tiene un carácter inválido: se oculta antes de mostrarlo
+    const detail = String(error.message).split(key).join('[key]');
+    return fail(`No se pudo conectar con Gemini: ${detail}`, 502);
   }
   const result = await response.json().catch(() => null);
   if (!response.ok) {

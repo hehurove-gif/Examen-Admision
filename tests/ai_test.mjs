@@ -27,10 +27,20 @@ assert.match(sent.url, /models\/gemini-3\.8-flash:generateContent$/);
 assert.equal(sent.headers['x-goog-api-key'], 'clave-de-prueba');
 assert.equal(JSON.parse(sent.body).contents[0].parts[0].text, 'hola');
 
-await call({ ...env, GEMINI_MODEL: 'otro' }, hello);
+assert.equal(JSON.parse(sent.body).generationConfig.thinkingConfig.thinkingLevel, 'low');
+
+await call({ GEMINI_API_KEY: ' clave-de-prueba\n', GEMINI_MODEL: ' otro\n' }, hello);
+assert.equal(sent.headers['x-goog-api-key'], 'clave-de-prueba');
+assert.equal(JSON.parse(sent.body).generationConfig, undefined);
 assert.match(sent.url, /models\/otro:/);
 reply = { status: 429, body: {} };
 assert.equal((await call(env, hello)).status, 429);
 reply = { status: 400, body: { error: { message: 'API key not valid' } } };
 assert.match((await call(env, hello)).error, /API key not valid/);
+globalThis.fetch = async () => { throw new TypeError('header inválido: clave-de-prueba'); };
+const broken = await call(env, hello);
+assert.equal(broken.status, 502);
+assert.ok(broken.error.includes('[key]') && !broken.error.includes('clave-de-prueba'));
+globalThis.fetch = async () => { throw new DOMException('x', 'TimeoutError'); };
+assert.equal((await call(env, hello)).status, 504);
 console.log('api/ai correcta');
