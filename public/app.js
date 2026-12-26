@@ -256,20 +256,21 @@ function builder(){
   const keys=[...sel],names=SUBJECTS.filter(m=>keys.some(k=>k.startsWith(m+'|')));
   go('A la medida: '+(names.length===1?names[0]:names.length+' materias'),()=>build(keys,cfg.n),cfg.min);
  });
+ const bar=el('div',null,'startbar'),quick=el('button',null,'primary wide',()=>btn.click());bar.append(quick);
  const field=(label,k,max,def)=>{
   const lab=el('label',label),i=el('input');i.type='number';i.min=1;i.max=max;i.value=cfg[k];i.inputMode='numeric';
   i.oninput=()=>{cfg[k]=clamp(i.value,max,def);update()};
   i.onchange=()=>i.value=cfg[k];lab.append(i);return lab;
  };
  const update=()=>{
-  savePrefs();const n=sel.size;btn.disabled=!n;
+  savePrefs();const n=sel.size;btn.disabled=!n;bar.hidden=!n;quick.textContent='Empezar: '+n+(n===1?' tema':' temas')+', '+cfg.n+' preguntas, '+cfg.min+' min';
   if(!n){info.textContent='Marca al menos un tema en las tarjetas.';return}
   const share=cfg.n/n,each=Number.isInteger(share)?share:'entre '+Math.floor(share)+' y '+Math.ceil(share);
   const avail=[...sel].reduce((s,k)=>{const [m,g]=k.split('|');return s+(endless(m,g)?MAXQ:bankOf(m,g).length)},0);
   info.textContent=n+(n===1?' tema':' temas')+' · '+(share<1?'alcanza para '+cfg.n+' de ellos · ':each+' preguntas por tema · ')+Math.round(cfg.min*60/cfg.n)+' s por pregunta.'+(avail<cfg.n?' Solo hay '+avail+' preguntas en esos temas: el examen será de '+avail+'.':'');
  };
  const row=el('div',null,'row');row.append(field('Preguntas','n',MAXQ,20),field('Minutos','min',300,26));
- box.append(el('h2','Arma tu examen'),row,info,btn);update();return {box,update};
+ box.append(el('h2','Arma tu examen'),row,info,btn);update();return {box,update,bar};
 }
 /* Marca o desmarca los subtemas con preguntas de todas las materias */
 function markAll(){
@@ -282,12 +283,12 @@ function home(){
  setUrl('#/');view='home';
  const row=el('div',null,'actions');
  if(S&&!S.done)row.append(el('button','Continuar: '+S.name,null,()=>{view='';draw()}));
- row.append(reviewButton(),el('button','Examen diario · 20 preguntas, 26 min',null,()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)),el('button','Formulario',null,()=>{formulasView();scrollTo(0,0)}));
+ row.append(reviewButton(),el('button','Examen diario · 20 preguntas, 26 min','primary',()=>go('Diario',daily,26)),el('button','Examen completo · 140, 3 h',null,()=>go('Completo',full,180)),el('button','Formulario',null,()=>{formulasView();scrollTo(0,0)}));
  const b=builder(),cards=el('div',null,'cards');
  SUBJECTS.forEach(m=>cards.append(card(m,b.update)));
  const st=el('p',sync);st.id='sync';
  const top=el('div',null,'top');top.append(el('h1','Simulacro IPN · Ingeniería y Físico Matemáticas'),userButton());
- $.replaceChildren(top,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),markAll(),cards,b.box,st);
+ $.replaceChildren(top,el('p','Preguntas originales de práctica, no son del examen real. Sin apuntes ni calculadora.'),row,el('h2','Temas'),scale(),markAll(),cards,b.bar,b.box,st);
  if(notice){b.box.append(el('p',notice,'err'));notice=''}
 }
 const BYID=new Map(Q.map(q=>[qid(q),q]));

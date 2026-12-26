@@ -15,7 +15,7 @@ CHECK = r"""() => {
  // bloques y controles que no deben tocarse entre sí
  const boxes = [...document.querySelectorAll('main button:not(.link):not(.more), main input, main select, .card, .tile, .subject, .attempt')].filter(seen);
  boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => {
-  if (a.contains(b) || b.contains(a) || a.closest('header, .jump, .pager') || b.closest('header, .jump, .pager')) return;
+  if (a.contains(b) || b.contains(a) || a.closest('header, .jump, .pager, .startbar') || b.closest('header, .jump, .pager, .startbar')) return;
   const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
   const x = Math.max(p.left, q.left) - Math.min(p.right, q.right), y = Math.max(p.top, q.top) - Math.min(p.bottom, q.bottom);
   if (x < 4 && y < 4) out.push((x < 0 && y < 0 ? 'encimados: ' : 'pegados: ') + name(a) + ' | ' + name(b));
