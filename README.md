@@ -1,6 +1,6 @@
 # Simulacro IPN (Ingeniería y Físico Matemáticas)
 
-Preguntas originales de práctica (`public/questions.js` y `public/reactivos*.js`, formato `código|pregunta|CORRECTA|d1|d2|d3`) y generadas (`public/generadores.js`), organizadas según el temario oficial (`public/temario.js`: materia → área → subtema, área ICFM). No son reactivos del examen real. El examen completo toma 140 con un reparto estimado por materia; a la medida se eligen áreas o subtemas, hasta 200 preguntas. Cada subtema tiene al menos una pregunta; la mayoría tiene pocas, así que se repiten al practicar un solo subtema.
+Preguntas originales de práctica (`public/questions.js` y `public/reactivos*.js`, formato `código|pregunta|CORRECTA|d1|d2|d3`) y generadas (`public/generadores.js`), organizadas según el temario oficial (`public/temario.js`: materia → área → subtema, área ICFM). No son reactivos del examen real. El examen completo toma 140 con un reparto estimado por materia; a la medida se eligen áreas o subtemas, hasta 200 preguntas. Hay 1,422 preguntas fijas; al practicar un solo subtema pueden repetirse.
 
 Cloudflare Worker + D1. La página está en `public/`, la API en `src/index.js`.
 
@@ -16,7 +16,7 @@ Cada push a `main` vuelve a desplegar.
     npx wrangler dev
 
 ## Acceso
-No hay contraseña: quien tenga el enlace puede ver nombres y resultados, y escribir en cualquiera. Compartirlo solo con gente de confianza y usar apodos.
+No hay contraseña: quien tenga el enlace puede ver nombres y resultados, y escribir o borrar en cualquiera. Compartirlo solo con gente de confianza y usar apodos.
 
 ## Consultar resultados por tema
 ```sql
@@ -29,7 +29,7 @@ GROUP BY u.id, materia, tema ORDER BY 1.0 * aciertos / intentos;
 
 En cada pregunta se pueden descartar opciones (✕); quedan en la revisión y en el `.md`.
 
-Cada examen mezcla 30 % de preguntas fáciles, 50 % medias y 20 % difíciles (cuando los temas elegidos lo permiten). Los niveles están en `public/niveles.js` y en el sexto campo de cada línea de `reactivos*.js` (las demás explicaciones están en `public/explicaciones.js`, por `hid(materia|texto)`: si cambias el texto de una pregunta, actualiza su clave); las variantes difíciles sin límite, en `public/generadores-dificiles.js`. El resultado y el historial se exportan en Markdown (`public/exportar.js`): «Descargar datos» da solo el frontmatter YAML y todas las preguntas; «Copiar con prompt» agrega las instrucciones según el modo (auditoría, dudas o repaso). Cada pregunta lleva `question_id`, estado, duda, segundos, causa del error y veces fallada. En Historial se pueden consolidar varios exámenes en un solo archivo.
+Cada examen mezcla 30 % de preguntas fáciles, 50 % medias y 20 % difíciles (cuando los temas elegidos lo permiten). Los niveles están en `public/niveles.js`, `public/niveles-refuerzo.js` y en el sexto campo de cada línea de `reactivos*.js` (las demás explicaciones están en `public/explicaciones.js`, por `hid(materia|texto)`: si cambias el texto de una pregunta, actualiza su clave); las variantes difíciles sin límite, en `public/generadores-dificiles.js`. El resultado y el historial se exportan en Markdown (`public/exportar.js`): «Descargar datos» da solo el frontmatter YAML y todas las preguntas; «Copiar con prompt» agrega las instrucciones según el modo (auditoría, dudas o repaso). Cada pregunta lleva `question_id`, estado, duda, segundos, causa del error y veces fallada. En Historial se pueden consolidar varios exámenes en un solo archivo.
 
 ## Vueltas
 
@@ -44,6 +44,7 @@ El botón de usuario abre **Cuenta** (`public/cuenta.js`): winrate por materia, 
 Desde el historial se pueden borrar exámenes (uno o varios). Las no respondidas se cuentan aparte y, por defecto, no bajan el winrate de **Cuenta**.
 
 Pruebas de CSS (encimados, desbordes, botones chicos y contraste, de 320 a 1280 px): `python3 tests/css_test.py`.
+Pruebas de repaso y progreso: `python3 tests/extras_test.py`. Pruebas de la IA: `node tests/ai_test.mjs`.
 Pruebas de navegación (Atrás, Adelante y recargar): `python3 tests/nav_test.py`. Las pantallas y sus direcciones están en `public/rutas.js`.
 
 ## Explicaciones con Gemini
@@ -56,4 +57,4 @@ En el resultado, el historial y «Tus preguntas» se puede pedir la explicación
 - **Cloudflare:** Workers & Pages → examen-admision → Settings → Variables and Secrets → Add → tipo **Secret**, nombre `GEMINI_API_KEY`.
 - **Local:** crea `.dev.vars` (ya está en `.gitignore`) con `GEMINI_API_KEY=tu_key`.
 
-Las preguntas sueltas usan primero `gemini-3.5-flash-lite` y el análisis de un examen usa primero `gemini-3.8-flash` (cámbialo con `GEMINI_MODEL`); si uno está saturado o tarda, contesta el otro. No hay límite propio de uso: cualquiera con el enlace consume tu cuota.
+Las preguntas sueltas usan primero `gemini-3.5-flash-lite` y el análisis de un examen usa primero `gemini-3.8-flash` (cámbialo con `GEMINI_MODEL`); si uno está saturado o tarda, contesta el otro. Cada conexión puede pedir 60 respuestas al día y todo el sitio 400 (variables `AI_LIMIT_USER` y `AI_LIMIT_SITE`; el día cambia a medianoche UTC). Las resoluciones ya guardadas no cuentan, y cada una se puede regenerar una vez al día.

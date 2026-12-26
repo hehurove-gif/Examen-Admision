@@ -158,21 +158,47 @@ async function saveSolution(env, key, text) {
   }
 }
 
+/* Sin contraseñas, lo que protege la cuota es un tope diario (UTC) por conexión y otro para todo el sitio.
+   Las resoluciones guardadas no gastan cuota. Si la base falla, se deja pasar */
+const PER_USER = 60;
+const PER_SITE = 400;
+async function count(env, who) {
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who))').run();
+    const row = await env.DB.prepare('INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 RETURNING n')
+      .bind(new Date().toISOString().slice(0, 10), who).first();
+    return row?.n ?? 0;
+  } catch (error) {
+    console.error(error);
+    return 0;
+  }
+}
+async function overLimit(request, env) {
+  const ip = await hashOf(request.headers.get('cf-connecting-ip') || 'local');
+  if (await count(env, 'ip:' + ip) > (Number(env.AI_LIMIT_USER) || PER_USER)) return 'Llegaste al límite de explicaciones de hoy.';
+  if (await count(env, 'site') > (Number(env.AI_LIMIT_SITE) || PER_SITE)) return 'El sitio llegó al límite de explicaciones de hoy.';
+}
+
 async function explain(request, env) {
   if (!env.GEMINI_API_KEY) return fail('Falta configurar la variable GEMINI_API_KEY en el servidor.', 503);
   const data = await body(request);
   const prompt = data?.solve ? solvePrompt(data.solve) : null;
   if (data?.solve && !prompt) return fail('La pregunta no es válida.');
   const cacheKey = prompt && await hashOf(prompt);
-  if (cacheKey && data.fresh !== true) {
-    const text = await readSolution(env, cacheKey);
-    if (text) return json({ text, cached: true });
-  }
+  const saved = cacheKey && await readSolution(env, cacheKey);
+  if (saved && data.fresh !== true) return json({ text: saved, cached: true });
   const messages = prompt ? [{ role: 'user', text: prompt }] : data?.messages;
   const valid = Array.isArray(messages) && messages.length > 0 && messages.length <= 40 &&
     messages.every((m) => ['user', 'model'].includes(m?.role) && typeof m.text === 'string' && m.text.trim()) &&
     messages.at(-1).role === 'user';
   if (!valid) return fail('La conversación no es válida o ya es demasiado larga.');
+
+  const limit = await overLimit(request, env);
+  if (limit) return fail(limit, 429);
+  // la copia compartida solo se puede rehacer una vez al día por pregunta
+  if (saved && await count(env, 'fresh:' + cacheKey) > 1) {
+    return json({ text: saved + '\n\n(Esta explicación ya se regeneró hoy; se muestra la guardada.)', cached: true });
+  }
 
   // al pegar la key o el modelo es fácil que se cuelen espacios o saltos de línea
   const key = env.GEMINI_API_KEY.trim();

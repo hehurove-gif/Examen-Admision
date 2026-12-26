@@ -32,14 +32,14 @@ addBank('Matemáticas', String.raw`
 `);
 addBank('Comprensión lectora', String.raw`
 1.1.1.4|@T9 El primer párrafo del texto es principalmente:|expositivo|narrativo|instructivo|dialogado
-1.2.1.1|@T3 El texto comienza con:|la situación inicial: el regreso a la casa|el desenlace de la historia|un diálogo entre dos personas|una moraleja
-1.2.1.3|@T10 ¿Cuál es el hecho central del relato?|El niño suelta al pez que acababa de atrapar.|El abuelo prepara el almuerzo.|El río venía crecido.|La cubeta era azul.
+1.2.1.1|@T3 El texto comienza con:|la situación inicial: el regreso a la casa|el desenlace de la historia|un diálogo entre dos personas sobre la venta de la casa|una moraleja
+1.2.1.3|@T10 ¿Cuál es el hecho central del relato?|El niño suelta al pez que acababa de atrapar.|El abuelo prepara el almuerzo mientras espera a la orilla.|El río venía crecido.|La cubeta era azul.
 1.2.1.4|@T10 ¿Desde qué perspectiva se cuenta?|Tercera persona|Primera persona del protagonista|Segunda persona|Diálogo teatral
 1.2.2.3|@T11 La intención del poema es sobre todo:|expresar una emoción|explicar un proceso natural|convencer de una compra|dar una noticia
-1.3.1.1|@T4 El «lead» o entrada de una nota periodística sirve para:|resumir lo más importante al inicio|dar la opinión del diario|firmar la nota|añadir publicidad
+1.3.1.1|@T4 El «lead» o entrada de una nota periodística sirve para:|resumir lo más importante al inicio|dar a conocer la opinión del periódico sobre el hecho|firmar la nota|añadir publicidad
 1.3.1.3|@T4 ¿Qué dato es el menos importante para entender el programa?|La opinión de una alumna|El número de bicicletas|El requisito de registro|La duración del préstamo
 1.3.1.4|@T4 El texto es una nota informativa porque:|reporta hechos comprobables|defiende la opinión del autor|narra una historia inventada|enseña a armar algo
-1.3.2.3|@T4 Se puede inferir que el programa busca:|que los alumnos puedan usar bicicletas sin comprarlas|sustituir las clases de deporte|cobrar por el préstamo|prohibir los autos en la zona
+1.3.2.3|@T4 Se puede inferir que el programa busca:|que los alumnos puedan usar bicicletas sin comprarlas|sustituir las clases de educación física por recorridos en bicicleta|cobrar por el préstamo|prohibir los autos en la zona
 `);
 T.T9='El agua de un lago no se mezcla de forma uniforme durante el verano. El sol calienta la capa superior, que queda flotando sobre el agua fría del fondo porque es menos densa. Entre ambas se forma una zona de transición donde la temperatura cambia con rapidez.';
 T.T10='Julián esperó toda la mañana junto al río crecido. Cuando al fin el anzuelo se movió, jaló con todas sus fuerzas y sacó un pez pequeño y plateado. Lo miró abrir la boca dentro de la cubeta azul. Su abuelo preparaba el almuerzo sin decir nada. Julián volvió a la orilla e inclinó la cubeta.';
@@ -56,37 +56,37 @@ addBank('Competencia escrita', String.raw`
 2.4.3.3|Pasa a estilo indirecto: Ana dijo: «Mañana vendré».|Ana dijo que vendría al día siguiente.|Ana dijo que vendré mañana.|Ana dijo: que vendría mañana.|Ana dice que vino ayer.
 2.4.4.1|Una característica del lenguaje científico es:|la precisión y objetividad|el uso de metáforas personales|la ambigüedad intencional|el tono coloquial
 2.4.4.2|El primer paso de una investigación documental es:|elegir y delimitar el tema|redactar las conclusiones|hacer la bibliografía final|publicar el informe
-2.4.4.3|¿Qué dato NO pertenece a una ficha bibliográfica de un libro?|La opinión de un amigo|El autor|El título|La editorial
+2.4.4.3|¿Qué dato NO pertenece a una ficha bibliográfica de un libro?|La opinión de un amigo|El autor|El título completo del libro|La editorial
 `);
 addBank('Inglés', String.raw`
 1.1.1.3|Someone says: «Nice to meet you». What is the best reply?|Nice to meet you, too.|I am fine tomorrow.|You are welcome.|See you yesterday.
 1.2.1|«Every Saturday I put on my boots and walk for hours in the mountains.» Which hobby is this?|hiking|fishing|painting|gardening
-1.4.2|«Your booking is confirmed: double room, 2 nights, check-in from 3 p.m., breakfast not included.» Which is true?|Breakfast is not part of the price.|The room is for one person.|You can check in at noon.|The stay is three nights.
+1.4.2|«Your booking is confirmed: double room, 2 nights, check-in from 3 p.m., breakfast not included.» Which is true?|Breakfast is not part of the price.|The room is for one person.|You can check in any time before twelve noon.|The stay is three nights.
 1.7.3|Sam says: «My neighbor told me the bakery is closing because the rent went up». Why is the bakery closing?|The rent is higher.|The baker is retiring.|Sam's neighbor bought it.|There are no customers.
 `);
 addBank('Biología', String.raw`
-1.1.1|La hipótesis de Oparin y Haldane propone que la vida surgió:|a partir de moléculas orgánicas formadas en la Tierra primitiva|por generación espontánea de ratones|únicamente en meteoritos|a partir de virus actuales
+1.1.1|La hipótesis de Oparin y Haldane propone que la vida surgió:|a partir de moléculas orgánicas formadas en la Tierra primitiva|por generación espontánea de ratones y otros animales a partir de materia en descomposición|únicamente en meteoritos|a partir de virus actuales
 1.1.2|La Biología es la ciencia que estudia:|los seres vivos|la materia inerte|los astros|las sociedades
 1.1.3|La rama que estudia los tejidos es la:|histología|citología|ecología|taxonomía
 1.1.4|En el método científico, después de observar y preguntar se:|plantea una hipótesis|publica la conclusión|desecha la observación|formula una ley
 1.2.1|¿Cuál es un postulado de la teoría celular?|Toda célula proviene de otra célula.|Los virus son las células más simples.|Las células surgen de materia inerte.|Solo los animales tienen células.
-1.2.2|La célula se define como:|la unidad estructural y funcional de los seres vivos|la partícula más pequeña de la materia|un conjunto de órganos|una molécula que se replica
+1.2.2|La célula se define como:|la unidad estructural y funcional de los seres vivos|la partícula más pequeña que conserva las propiedades de un elemento químico|un conjunto de órganos|una molécula que se replica
 1.2.4|¿Qué biomolécula forma principalmente la membrana celular?|fosfolípidos|almidón|ácidos nucleicos|celulosa
-1.3.1|El metabolismo es:|el conjunto de reacciones químicas de la célula|la división de la célula|el paso de agua por la membrana|la herencia de los caracteres
+1.3.1|El metabolismo es:|el conjunto de reacciones químicas de la célula|la división de la célula|el paso del agua a través de la membrana por efecto de la ósmosis|la herencia de los caracteres
 1.3.2|¿Cuál es un proceso anabólico?|La síntesis de proteínas|La glucólisis|La digestión de almidón|La respiración celular
-1.4.1|Una célula madre pluripotente puede:|originar casi todos los tipos celulares del cuerpo|originar solo glóbulos rojos|no dividirse|formar únicamente bacterias
-1.4.2|La causa principal del rechazo de un trasplante es:|la respuesta del sistema inmunitario|la falta de glucosa|el tamaño del órgano|la ausencia de mitosis
+1.4.1|Una célula madre pluripotente puede:|originar casi todos los tipos celulares del cuerpo|originar únicamente los distintos tipos de glóbulos que circulan en la sangre|no dividirse|formar únicamente bacterias
+1.4.2|La causa principal del rechazo de un trasplante es:|la respuesta del sistema inmunitario|la falta de glucosa suficiente en el órgano donado|el tamaño del órgano|la ausencia de mitosis
 1.4.3|¿Qué grupo sanguíneo se considera donador universal de glóbulos rojos?|O negativo|AB positivo|A positivo|B negativo
-1.4.4|La clonación produce organismos:|genéticamente idénticos al original|con la mitad de genes|de otra especie|siempre estériles
+1.4.4|La clonación produce organismos:|genéticamente idénticos al original|con solamente la mitad de los genes del original|de otra especie|siempre estériles
 1.5.1|La gemación es un tipo de reproducción:|asexual|sexual con gametos|por fecundación interna|por meiosis
-1.5.2|¿Dónde ocurre normalmente la fecundación humana?|En las trompas de Falopio|En el útero|En el ovario|En la vagina
+1.5.2|¿Dónde ocurre normalmente la fecundación humana?|En las trompas de Falopio|En la cavidad interna del útero|En el ovario|En la vagina
 1.5.3|¿Qué método ayuda a prevenir infecciones de transmisión sexual además del embarazo?|El condón|La píldora|El dispositivo intrauterino|El implante
-1.5.4|¿Cuál es un método anticonceptivo hormonal?|El implante subdérmico|El condón|El diafragma|La vasectomía
+1.5.4|¿Cuál es un método anticonceptivo hormonal?|El implante subdérmico|El condón masculino o femenino|El diafragma|La vasectomía
 1.6.2|¿Cuál es el orden correcto de las categorías taxonómicas, de mayor a menor?|reino, phylum, clase, orden|phylum, reino, orden, clase|clase, orden, phylum, reino|reino, clase, phylum, orden
 1.6.3|¿A qué reino pertenecen los hongos?|Fungi|Plantae|Monera|Protista
-1.6.4|Se dice que México es megadiverso porque:|alberga una gran proporción de las especies del planeta|es el país más grande|tiene un solo ecosistema|no tiene especies en riesgo
-1.6.5|Una especie endémica es la que:|vive de forma natural solo en una región|se ha extinguido|fue traída de otro continente|habita en todo el mundo
-1.7.1|Un ecosistema está formado por:|seres vivos y su medio físico en interacción|solo animales|solo factores abióticos|un único individuo
+1.6.4|Se dice que México es megadiverso porque:|alberga una gran proporción de las especies del planeta|es el país más extenso del continente y tiene la mayor población de la región|tiene un solo ecosistema|no tiene especies en riesgo
+1.6.5|Una especie endémica es la que:|vive de forma natural solo en una región|se ha extinguido por completo en los últimos siglos|fue traída de otro continente|habita en todo el mundo
+1.7.1|Un ecosistema está formado por:|seres vivos y su medio físico en interacción|el conjunto de todos los animales que habitan una región|solo factores abióticos|un único individuo
 1.7.2|¿Cuál es un factor abiótico?|La temperatura|Los depredadores|Las bacterias|Los árboles
 1.7.3|La relación en que una especie se beneficia y la otra ni gana ni pierde es:|comensalismo|mutualismo|parasitismo|depredación
 1.7.4|En el ciclo del nitrógeno, ¿quiénes fijan el nitrógeno del aire?|bacterias|hongos microscópicos del pan|insectos polinizadores|árboles sin ayuda
