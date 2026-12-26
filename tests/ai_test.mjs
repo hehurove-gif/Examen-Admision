@@ -77,4 +77,22 @@ assert.equal((await solve(q, true)).text, 'solución 3');
 assert.equal((await solve(q)).text, 'solución 3');
 assert.equal((await solve({ ...q, c: 'otra' })).status, 400);
 assert.equal((await solve(q, false, { prepare: () => { throw new Error('sin base'); } })).text, 'solución 4');
+// topes diarios y una sola regeneración por pregunta
+const counts = new Map(), saved = new Map();
+const full = { prepare: (sql) => ({ run: async () => {}, bind: (a, b) => ({
+  first: async () => {
+    if (!sql.includes('usage')) return saved.has(a) ? { text: saved.get(a) } : null;
+    counts.set(a + b, (counts.get(a + b) || 0) + 1);
+    return { n: counts.get(a + b) };
+  },
+  run: async () => saved.set(a, b),
+}) }) };
+asked = 0;
+assert.equal((await solve(q, false, full)).text, 'solución 1');
+assert.equal((await solve(q, true, full)).text, 'solución 2');
+assert.match((await solve(q, true, full)).text, /^solución 2[\s\S]*ya se regeneró/);
+assert.equal(asked, 2);
+env.AI_LIMIT_USER = '3';
+assert.equal((await solve({ ...q, t: 'otra pregunta' }, false, full)).status, 429);
+assert.equal((await solve(q, false, full)).text, 'solución 2'); // lo guardado no cuenta
 console.log('api/ai correcta');
