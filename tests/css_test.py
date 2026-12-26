@@ -15,7 +15,7 @@ CHECK = r"""() => {
  // bloques y controles que no deben tocarse entre sí
  const boxes = [...document.querySelectorAll('main button:not(.link):not(.more), main input, main select, .card, .tile, .subject, .attempt')].filter(seen);
  boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => {
-  if (a.contains(b) || b.contains(a) || a.closest('header, .jump') || b.closest('header, .jump')) return;
+  if (a.contains(b) || b.contains(a) || a.closest('header, .jump, .pager') || b.closest('header, .jump, .pager')) return;
   const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
   const x = Math.max(p.left, q.left) - Math.min(p.right, q.right), y = Math.max(p.top, q.top) - Math.min(p.bottom, q.bottom);
   if (x < 4 && y < 4) out.push((x < 0 && y < 0 ? 'encimados: ' : 'pegados: ') + name(a) + ' | ' + name(b));
@@ -45,7 +45,7 @@ def main():
     problems, shots = {}, pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width in (320, 375, 768, 1280):
+        for width in (320, 360, 375, 768, 1280):
             for scheme in ('light', 'dark'):
                 page = browser.new_page(service_workers='block', viewport={'width': width, 'height': 800}, color_scheme=scheme)
                 page.set_default_timeout(8000)

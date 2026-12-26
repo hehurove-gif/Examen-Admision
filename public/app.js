@@ -426,7 +426,7 @@ function draw(){
   x.setAttribute('aria-label',(off?'Recuperar':'Descartar')+' la opción '+'ABCD'[k]);x.title=off?'Recuperar':'Descartar';
   row.append(b,x);c.append(row);
  });
- const nav=el('div',null,'row');
+ const nav=el('div',null,'row pager');
  const move=n=>{S.i=Math.min(N-1,Math.max(0,n));save();draw();scrollTo(0,0)};
  nav.append(el('button','← Anterior',null,()=>move(i-1)),el('button',S.mk[i]?'Quitar marca':'Marcar para revisar',null,()=>{S.mk[i]=!S.mk[i];save();draw()}),el('button',S.dk?.[i]?'Quitar duda':'Marcar como duda',null,()=>{(S.dk||(S.dk={}))[i]=!S.dk[i];save();draw()}),el('button','Siguiente →','primary',()=>move(i+1)));
  const map=el('div',null,'map');

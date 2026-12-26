@@ -132,3 +132,11 @@ details.review summary{cursor:pointer;list-style:none}details.review summary::-w
 .flash summary{cursor:pointer}.formula{font-weight:700;font-size:1.1em;overflow-wrap:anywhere}
 .chart{margin:14px 0}.chart figcaption{font-weight:700}.chart svg{width:100%;height:auto;max-height:300px}
 .chart text{fill:var(--fg);font-size:10px}.chart .value{font-weight:700}.chart .grid{stroke:var(--line)}.chart .line{fill:none;stroke:var(--ac);stroke-width:2}.chart circle{fill:var(--ac)}
+
+/* Celular */
+@media (max-width:600px){
+main{padding-top:8px}
+header,.jump{margin:0 -16px;padding:8px 16px}
+.pager{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:0 -16px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.pager button{padding:6px 2px;min-height:52px;font-size:.85rem;line-height:1.2}
+}
