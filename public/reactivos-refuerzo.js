@@ -27,7 +27,7 @@ for (const [m, lv, text] of [
 4.2.8|Para 2SO₂ + O₂ ⇌ 2SO₃, la constante Kc es:|[SO₃]² / ([SO₂]²[O₂])|[SO₂]²[O₂] / [SO₃]²|[SO₃] / ([SO₂][O₂])|2[SO₃] / (2[SO₂][O₂])|Productos arriba, reactivos abajo y cada coeficiente como exponente.
 4.2.8|Para H₂ + I₂ ⇌ 2HI, en el equilibrio [H₂] = 0.1 M, [I₂] = 0.1 M y [HI] = 0.7 M. ¿Cuánto vale Kc?|49|7|70|0.02|Kc = (0.7)² / (0.1·0.1) = 0.49/0.01.
 4.2.8|Para CaCO₃(s) ⇌ CaO(s) + CO₂(g), la expresión de Kc es:|[CO₂]|[CaO][CO₂] / [CaCO₃]|[CaCO₃] / ([CaO][CO₂])|1 / [CO₂]|Los sólidos puros no aparecen en la constante.
-4.3.6|¿Cuál es el pH de una disolución 0.001 M de HCl?|3|11|1|0.001|Ácido fuerte: [H⁺] = 10⁻³ y pH = 3.
+4.3.6|Si el pH de una disolución baja de 5 a 2, su concentración de H⁺:|aumenta 1000 veces|aumenta 3 veces|disminuye 1000 veces|aumenta 100 veces|Cada unidad de pH es un factor de 10: tres unidades menos son 10³ veces más H⁺.
 4.3.6|¿Cuál es el pH de una disolución 0.01 M de NaOH?|12|2|10|14|[OH⁻] = 10⁻² da pOH = 2 y pH = 14 − 2.
 4.3.6|Una disolución tiene pOH = 5. Su concentración de H⁺ es:|1×10⁻⁹ M|1×10⁻⁵ M|1×10⁻¹⁴ M|9 M|pH = 14 − 5 = 9, así que [H⁺] = 10⁻⁹.
 3.4.6|Mientras un acumulador de plomo se descarga, el ácido sulfúrico del electrolito:|se consume y baja su densidad|se produce y sube su densidad|se mantiene sin ningún cambio|se convierte en plomo metálico|Forma PbSO₄ en las placas y agua en la disolución.
@@ -58,7 +58,7 @@ for (const [m, text] of [
 2.3.1.3|¿Cuál oración usa el parónimo correcto?|El médico le prescribió reposo.|El médico le proscribió reposo.|La ley prescribe tirar basura en la calle.|Actitud y aptitud significan lo mismo.|Prescribir es recetar u ordenar; proscribir es prohibir.
 `],
 ['Historia y entorno', `
-1.4.2|¿Qué documento llamó a levantarse en armas el 20 de noviembre de 1910?|Plan de San Luis|Plan de Ayala|Plan de Guadalupe|Plan de Ayutla|Madero lo lanzó contra Porfirio Díaz.
+1.4.2|¿Cuál era la principal exigencia agraria del Plan de Ayala de 1911?|devolver a los pueblos las tierras que les habían despojado|vender los ejidos a compradores particulares|entregar las haciendas a inversionistas extranjeros|suprimir la propiedad comunal de los pueblos|Zapata exigía restituir las tierras, montes y aguas usurpados.
 1.4.2|¿Quién tomó el poder tras la Decena Trágica de 1913?|Victoriano Huerta|Venustiano Carranza|Álvaro Obregón|Francisco Villa|Huerta traicionó a Madero; contra él se proclamó el Plan de Guadalupe.
 1.4.2|¿Qué artículo de la Constitución de 1917 trata sobre la propiedad de las tierras y aguas?|El artículo 27|El artículo 3|El artículo 123|El artículo 130|El 3 es educación, el 123 trabajo y el 130 iglesias.
 `],
