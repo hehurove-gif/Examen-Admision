@@ -134,10 +134,22 @@ function solvePrompt(q) {
     `Opciones: ${[...q.o].sort().join(' · ')}`, `Respuesta correcta según el simulador: ${q.c}`].join('\n');
 }
 
-// La tabla se crea sola la primera vez. Si la base falla, se contesta sin caché
-async function solutions(env) {
-  await env.DB.prepare('CREATE TABLE IF NOT EXISTS solutions (key TEXT PRIMARY KEY, text TEXT NOT NULL)').run();
-  return env.DB;
+/* Las tablas de la IA se crean solas una vez por instancia (no en cada petición); de paso se borran
+   los contadores de días pasados. Si la base falla, se vuelve a intentar en la siguiente */
+const prepared = new WeakMap();
+function database(env) {
+  const db = env.DB;
+  if (!db) throw new Error('Sin base de datos.');
+  if (!prepared.has(db)) {
+    const setup = async () => {
+      await db.prepare('CREATE TABLE IF NOT EXISTS solutions (key TEXT PRIMARY KEY, text TEXT NOT NULL)').run();
+      await db.prepare('CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who))').run();
+      await db.prepare("DELETE FROM usage WHERE day < date('now')").run();
+      return db;
+    };
+    prepared.set(db, setup().catch((error) => { prepared.delete(db); throw error; }));
+  }
+  return prepared.get(db);
 }
 async function hashOf(text) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -145,14 +157,14 @@ async function hashOf(text) {
 }
 async function readSolution(env, key) {
   try {
-    return (await (await solutions(env)).prepare('SELECT text FROM solutions WHERE key = ?').bind(key).first())?.text;
+    return (await (await database(env)).prepare('SELECT text FROM solutions WHERE key = ?').bind(key).first())?.text;
   } catch (error) {
     console.error(error);
   }
 }
 async function saveSolution(env, key, text) {
   try {
-    await (await solutions(env)).prepare('INSERT OR REPLACE INTO solutions (key, text) VALUES (?, ?)').bind(key, text).run();
+    await (await database(env)).prepare('INSERT OR REPLACE INTO solutions (key, text) VALUES (?, ?)').bind(key, text).run();
   } catch (error) {
     console.error(error);
   }
@@ -162,21 +174,40 @@ async function saveSolution(env, key, text) {
    Las resoluciones guardadas no gastan cuota. Si la base falla, se deja pasar */
 const PER_USER = 60;
 const PER_SITE = 400;
+const today = () => new Date().toISOString().slice(0, 10);
 async function count(env, who) {
   try {
-    await env.DB.prepare('CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who))').run();
-    const row = await env.DB.prepare('INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 RETURNING n')
-      .bind(new Date().toISOString().slice(0, 10), who).first();
+    const row = await (await database(env)).prepare('INSERT INTO usage (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 RETURNING n')
+      .bind(today(), who).first();
     return row?.n ?? 0;
   } catch (error) {
     console.error(error);
     return 0;
   }
 }
-async function overLimit(request, env) {
-  const ip = await hashOf(request.headers.get('cf-connecting-ip') || 'local');
-  if (await count(env, 'ip:' + ip) > (Number(env.AI_LIMIT_USER) || PER_USER)) return 'Llegaste al límite de explicaciones de hoy.';
-  if (await count(env, 'site') > (Number(env.AI_LIMIT_SITE) || PER_SITE)) return 'El sitio llegó al límite de explicaciones de hoy.';
+/* El uso se aparta antes de llamar a Gemini (así dos peticiones a la vez no rebasan el tope)
+   y se devuelve si no hubo respuesta por una falla que no es de quien pregunta */
+async function refund(env, taken) {
+  try {
+    const db = await database(env);
+    for (const who of taken) {
+      await db.prepare('UPDATE usage SET n = n - 1 WHERE day = ? AND who = ? AND n > 0').bind(today(), who).run();
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+async function reserve(request, env) {
+  const ip = 'ip:' + await hashOf(request.headers.get('cf-connecting-ip') || 'local');
+  if (await count(env, ip) > (Number(env.AI_LIMIT_USER) || PER_USER)) {
+    await refund(env, [ip]);
+    return { error: 'Llegaste al límite de explicaciones de hoy.' };
+  }
+  if (await count(env, 'site') > (Number(env.AI_LIMIT_SITE) || PER_SITE)) {
+    await refund(env, [ip, 'site']);
+    return { error: 'El sitio llegó al límite de explicaciones de hoy.' };
+  }
+  return { taken: [ip, 'site'] };
 }
 
 async function explain(request, env) {
@@ -193,11 +224,16 @@ async function explain(request, env) {
     messages.at(-1).role === 'user';
   if (!valid) return fail('La conversación no es válida o ya es demasiado larga.');
 
-  const limit = await overLimit(request, env);
+  const { error: limit, taken } = await reserve(request, env);
   if (limit) return fail(limit, 429);
   // la copia compartida solo se puede rehacer una vez al día por pregunta
-  if (saved && await count(env, 'fresh:' + cacheKey) > 1) {
-    return json({ text: saved + '\n\n(Esta explicación ya se regeneró hoy; se muestra la guardada.)', cached: true });
+  if (saved) {
+    const fresh = 'fresh:' + cacheKey;
+    if (await count(env, fresh) > 1) {
+      await refund(env, [...taken, fresh]);
+      return json({ text: saved + '\n\n(Esta explicación ya se regeneró hoy; se muestra la guardada.)', cached: true });
+    }
+    taken.push(fresh);
   }
 
   // al pegar la key o el modelo es fácil que se cuelen espacios o saltos de línea
@@ -233,6 +269,7 @@ async function explain(request, env) {
     }
   } catch (error) {
     console.error(error);
+    await refund(env, taken);
     if (error.name === 'TimeoutError') return fail('Gemini tardó demasiado. Inténtalo de nuevo.', 504);
     // el detalle puede citar la key si tiene un carácter inválido: se oculta antes de mostrarlo
     const detail = String(error.message).split(key).join('[key]');
@@ -241,6 +278,8 @@ async function explain(request, env) {
   const result = await response.json().catch(() => null);
   if (!response.ok) {
     console.error('Gemini', response.status, result?.error?.message);
+    // saturación o cuota de Gemini: no cuenta. Una solicitud rechazada sí, para que no se repita sin tope
+    if (response.status === 429 || response.status >= 500) await refund(env, taken);
     if (response.status === 429) return fail('Se agotó la cuota de Gemini por ahora. Inténtalo más tarde.', 429);
     if ([500, 503].includes(response.status)) return fail('Gemini está saturado en este momento. Inténtalo en unos minutos.', 503);
     return fail(`Gemini rechazó la solicitud (${response.status}): ${result?.error?.message || 'sin detalle'}`, 502);
