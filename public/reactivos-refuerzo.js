@@ -95,7 +95,7 @@ for (const [m, text] of [['Matemáticas', `
 2.1.1|La igualdad a(b + c) = ab + ac corresponde a la propiedad:|distributiva|asociativa|conmutativa|del elemento neutro|El factor se reparte entre los sumandos.
 2.1.1|¿Cuál es el inverso multiplicativo de −3/5?|−5/3|5/3|3/5|0|El producto de un número por su inverso es 1.
 2.2.1|«El cuadrado de la suma de dos números» se escribe:|(x + y)²|x² + y²|2(x + y)|x + y²|Primero se suma y después se eleva al cuadrado.
-2.2.1|La edad de Luis es el triple de la de Ana menos 4 años. Si Ana tiene x años, Luis tiene:|3x − 4|3(x − 4)|x/3 − 4|4 − 3x|Triple de x y luego se restan 4.
+2.2.1|Luis tiene 4 años menos que el triple de la edad de Ana. Si Ana tiene x años, Luis tiene:|3x − 4|3(x − 4)|x/3 − 4|4 − 3x|Triple de x y luego se restan 4.
 2.3.1|Si f(x) = x² − 2x, ¿cuánto vale f(−3)?|15|3|−15|9|(−3)² − 2(−3) = 9 + 6.
 2.3.2|Si a = b y b = c, entonces a = c. Esta es la propiedad:|transitiva|reflexiva|simétrica|distributiva|La igualdad se transmite a través de b.
 2.3.2|Para despejar x en x/4 = 7 se deben:|multiplicar ambos lados por 4|dividir ambos lados entre 4|sumar 4 a ambos lados|restar 7 a ambos lados|Se aplica la operación inversa de dividir.
@@ -144,7 +144,7 @@ for (const [m, text] of [['Matemáticas', `
 6.3.1|Calcula la integral definida de 3x² desde 1 hasta 2.|7|8|9|3|x³ evaluada: 8 − 1.
 6.3.1|Si F(x) = ∫ de 0 a x de (t² + 1) dt, entonces F′(x) es:|x² + 1|2x|x³/3 + x|x²|El teorema fundamental: la derivada devuelve el integrando.
 6.3.2|¿Cuál es el área bajo y = 2x entre x = 1 y x = 4?|15|16|6|30|x² evaluada: 16 − 1.
-6.3.3|¿Cuál es la longitud de la recta y = x entre x = 0 y x = 3?|3√2|3|6|9/2|√(1 + 1) · 3.
+6.3.3|¿Cuál es la longitud del segmento de la recta y = x entre x = 0 y x = 3?|3√2|3|6|9/2|√(1 + 1) · 3.
 6.3.3|La longitud de arco de y = x²/2 entre 0 y 1 se plantea como la integral de 0 a 1 de:|√(1 + x²) dx|√(1 + x⁴/4) dx|(1 + x) dx|√(x²) dx|f′(x) = x, se usa √(1 + [f′(x)]²).
 7.1.1|Si A = {1,2,3} y B = {3,4}, ¿cuál es A ∪ B?|{1,2,3,4}|{3}|{1,2,4}|{1,2,3,3,4}|La unión reúne todos sin repetir.
 7.1.1|De 30 alumnos, 18 estudian inglés, 12 francés y 5 ambos. ¿Cuántos no estudian ninguno?|5|0|10|7|Estudian alguno 18 + 12 − 5 = 25.
