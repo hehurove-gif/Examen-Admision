@@ -147,3 +147,11 @@ header,.jump{margin:0 -16px;padding:8px 16px}
 .pager{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:0 -16px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .pager button{padding:6px 2px;min-height:52px;font-size:.85rem;line-height:1.2}
 }
+
+/* Revisión plegada: la pregunta se recorta a dos líneas hasta abrirla */
+summary{cursor:pointer}
+details.review summary::after{content:'▼ Ver respuesta';display:block;color:var(--ac);font-size:.85em;font-weight:600}
+details.review[open]>summary::after{content:'▲ Ocultar'}
+details.review:not([open]) .qtext{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.review summary p{margin:6px 0}
+.map+.marks{margin-top:12px}

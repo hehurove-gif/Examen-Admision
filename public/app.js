@@ -310,12 +310,12 @@ function review(items,l){
  const map=el('div',null,'map'),list=el('div');
  items.forEach((x,i)=>{
   const ok=x.ok,state=ok?'Correcta':x.resp==null?'Sin responder':'Incorrecta',cls=ok?'good':'bad';
-  const d=el('div',null,'card review '+cls);
+  const d=el('details',null,'card review '+cls),sum=el('summary');
   const meta=el('p',null,'meta');meta.append(el('span',(i+1)+'.'),subject(x.m,label(x.m,x.g)));if(LEVEL[x.lv])meta.append(level(x.lv));
-  d.append(meta,el('p',(ok?'✓ ':'✗ ')+state,'verdict'));
-  if(x.d)d.append(el('p','? Marcada como duda','doubt'));
+  sum.append(meta,el('p',(ok?'✓ ':'✗ ')+state,'verdict'));
+  if(x.d)sum.append(el('p','? Marcada como duda','doubt'));
+  sum.append(el('p',x.t,'qtext'));d.append(sum);
   if(x.p)d.append(el('p',x.p,'card'));
-  d.append(el('p',x.t));
   if(x.o)x.o.forEach((o,k)=>{
    const right=o===x.c,mine=o===x.resp,note=(right&&mine?' — tu respuesta, correcta':right?' — correcta':mine?' — tu respuesta':'')+(x.no?.includes(o)?' — la descartaste':'');
    d.append(el('p','ABCD'[k]+') '+o+note,'choice'+(right?' good':mine?' bad':'')));
@@ -324,11 +324,14 @@ function review(items,l){
   if(x.e)d.append(el('p','Por qué: '+x.e));
   if(l?.r[i])d.append(tagger(l,i,x));
   d.append(aiBox('Explícame esta pregunta',()=>questionPrompt(x),false,x));
-  const n=el('button',i+1,cls+(x.d?' dk':''),()=>d.scrollIntoView({behavior:'smooth'}));
+  const n=el('button',i+1,cls+(x.d?' dk':''),()=>{d.open=true;d.scrollIntoView({behavior:'smooth'})});
   n.setAttribute('aria-label','Pregunta '+(i+1)+': '+state+(x.d?', marcada como duda':''));
   map.append(n);list.append(d);
  });
- return [el('p','Verde: correcta. Rojo: incorrecta o sin responder. «?»: marcada como duda. Toca un número para ir a la pregunta.'),map,list];
+ const missed=[...list.children].filter(d=>d.classList.contains('bad')),all=el('div',null,'row marks');
+ if(missed.length)all.append(el('button','Abrir falladas ('+missed.length+')',null,()=>missed.forEach(d=>d.open=true)));
+ all.append(el('button','Plegar todas',null,()=>[...list.children].forEach(d=>d.open=false)));
+ return [el('p','Verde: correcta. Rojo: incorrecta o sin responder. «?»: marcada como duda. Toca un número para ir a la pregunta.'),map,all,list];
 }
 /* Reconstruye un intento guardado; el texto base y los datos que falten salen del banco */
 function restore(a){
@@ -440,12 +443,18 @@ function byLevel(){
  LEVEL.forEach((_,l)=>{const a=S.qs.map((q,i)=>[q,i]).filter(([q])=>q.lv===l);if(!a.length)return;const s=el('span');s.append(level(l),el('strong',a.filter(([q,i])=>S.a[i]===q.c).length+' / '+a.length));box.append(s)});
  return box;
 }
+/* Con muchos subtemas la tabla se pliega para no empujar la revisión */
+function topics(rows){
+ const t=table(rows.map(([g,x,m,n])=>[subject(m,n),g+' / '+x,Math.round(100*g/x)+' %']));
+ if(rows.length<=8)return t;
+ const d=el('details',null,'card');d.append(el('summary','Aciertos por subtema ('+rows.length+')'),t);return d;
+}
 function result(){
  record(true);
  const l=H.log.find(x=>x.uid===S.log?.uid)||S.log;
  const rows=S.qs.map((q,i)=>({...q,resp:S.a[i]??null,ok:S.a[i]===q.c?1:0,d:S.dk?.[i]?1:0,no:S.no?.[i]}));
  let n=0;const by={};S.qs.forEach((q,i)=>{const t=q.m+' · '+label(q.m,q.g),b=by[t]||(by[t]=[0,0,q.m,label(q.m,q.g)]);b[1]++;if(S.a[i]===q.c){b[0]++;n++}});
- $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),table(Object.values(by).map(([g,x,m,t])=>[subject(m,t),g+' / '+x,Math.round(100*g/x)+' %'])),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Ver mis estadísticas',null,()=>{account();scrollTo(0,0)}),...(l?[exporter('Analizar este examen con una IA',mode=>attemptReport(l,mode),fileName(l))]:[]),el('h2','Revisión'),...review(rows,l));
+ $.replaceChildren(el('h1','Resultado: '+n+' de '+S.qs.length),topics(Object.values(by)),byLevel(),el('p'),rounds(S.name,rows,S.base||S.qs,'Repetir examen completo'),el('button','Ver mis estadísticas',null,()=>{account();scrollTo(0,0)}),...(l?[exporter('Analizar este examen con una IA',mode=>attemptReport(l,mode),fileName(l))]:[]),el('h2','Revisión'),...review(rows,l));
 }
 setInterval(()=>{if(!U||!S||S.done)return;
  /* tiempo por pregunta: solo cuenta mientras la pregunta está a la vista */

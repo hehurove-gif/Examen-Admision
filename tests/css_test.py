@@ -69,7 +69,7 @@ def main():
                 for i in range(1, 8):
                     page.click('text=Siguiente →'); page.locator('.op').nth(i % 4).click()
                 page.click('.finish'); page.click('.finish'); check('resultado')
-                page.locator('.ask').first.click(); page.wait_for_selector('.md'); check('gemini')
+                check('revision plegada'); page.locator('details.review summary').first.click(); page.locator('.ask').first.click(); page.wait_for_selector('.md'); check('gemini')
                 page.click('text=Ver mis estadísticas'); check('cuenta')
                 page.locator('summary').first.click(); page.locator('.subject .more').first.click()
                 page.locator('table .link').first.click(); page.locator('details.review summary').first.click(); check('preguntas')
