@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- answers va como JSON a propósito: una fila por examen en vez de una por respuesta.
+-- correct y answered se calculan de answers al guardar; las respuestas no se editan después (solo causa y reporte)
 CREATE TABLE IF NOT EXISTS attempts (
   uid TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),

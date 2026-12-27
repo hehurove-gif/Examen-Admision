@@ -63,12 +63,17 @@ function push(){
  const user=U,pkey=key('pendientes'),mkey=key('marcas');
  return queue=queue.then(async()=>{
   try{
-   for(const l of read(pkey)||[]){await api('/api/attempts',{...l,userId:user.id});write(pkey,(read(pkey)||[]).filter(x=>x.uid!==l.uid))}
+   let rejected='';
+   for(const l of read(pkey)||[]){
+    /* un examen que el servidor rechaza se queda en la cola sin detener a los demás */
+    try{await api('/api/attempts',{...l,userId:user.id})}catch(e){if(!(e.status>=400&&e.status<500))throw e;rejected=e.message;continue}
+    write(pkey,(read(pkey)||[]).filter(x=>x.uid!==l.uid));
+   }
    for(const mark of read(mkey)||[]){
     try{await api('/api/attempts',{...mark,userId:user.id},'PATCH')}catch(e){if(e.status!==404)throw e}
     write(mkey,(read(mkey)||[]).filter(x=>JSON.stringify(x)!==JSON.stringify(mark)));
    }
-   status('Registro guardado.');
+   status(rejected?'Un examen no se pudo guardar en el servidor: '+rejected+' Sigue en este dispositivo.':'Registro guardado.');
   }catch(e){status('Sin conexión: los cambios quedan en este dispositivo y se envían al volver a entrar.')}
  });
 }
@@ -94,6 +99,7 @@ async function load(){
   const pending=(read(key('pendientes'))||[]).filter(p=>!attempts.some(a=>a.uid===p.uid));
   H.log=[...attempts,...pending];applyMarks();rebuild();
   if(!pending.length)status('Registro guardado.');
+  else if(!/no se pudo guardar/.test(sync))status('Hay exámenes pendientes de enviar.');
   loaded=true;if(view)route();
  }catch(e){loaded=true;status('No se pudo leer el historial: '+e.message)}
 }

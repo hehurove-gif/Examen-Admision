@@ -20,15 +20,17 @@ async function createUser(request, env) {
   const name = typeof data?.name === 'string' ? data.name.trim().replace(/\s+/g, ' ') : '';
   if (!name || name.length > 30) return fail('Escribe un nombre de 1 a 30 caracteres.');
 
-  const find = () => env.DB.prepare('SELECT id, name FROM users WHERE name = ?').bind(name).first();
-  const existing = await find();
-  if (existing) return fail('Ese nombre ya existe: elígelo de la lista o usa otro.', 409);
+  const taken = () => fail('Ese nombre ya existe: elígelo de la lista o usa otro.', 409);
+  // NOCASE de SQLite no iguala «Ángel» y «ángel»; como son pocos nombres, se comparan aquí
+  const same = (x) => x.normalize('NFC').toLocaleLowerCase('es');
+  const { results } = await env.DB.prepare('SELECT name FROM users').all();
+  if (results.some((u) => same(u.name) === same(name))) return taken();
+  if (results.length >= MAX_USERS) return fail('Se llegó al límite de nombres.', 403);
 
-  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
-  if (n >= MAX_USERS) return fail('Se llegó al límite de nombres.', 403);
-
-  await env.DB.prepare('INSERT OR IGNORE INTO users (name) VALUES (?)').bind(name).run();
-  return json({ user: await find() }, 201);
+  // si otra petición lo creó entre tanto, no se entrega el usuario de esa persona
+  const added = await env.DB.prepare('INSERT OR IGNORE INTO users (name) VALUES (?)').bind(name).run();
+  if (!added.meta.changes) return taken();
+  return json({ user: await env.DB.prepare('SELECT id, name FROM users WHERE name = ?').bind(name).first() }, 201);
 }
 
 async function saveAttempt(request, env) {
@@ -46,7 +48,7 @@ async function saveAttempt(request, env) {
   const user = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(a.userId).first();
   if (!user) return fail('Ese usuario no existe.', 404);
 
-  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM attempts WHERE user_id = ?').bind(a.userId).first();
+  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM attempts WHERE user_id = ? AND uid <> ?').bind(a.userId, a.uid).first();
   if (n >= MAX_ATTEMPTS) return fail('Se llegó al límite de intentos.', 403);
 
   const answers = a.r.map((x) => ({
@@ -67,7 +69,7 @@ async function saveAttempt(request, env) {
   // OR IGNORE: reenviar un intento pendiente no lo duplica
   await env.DB.prepare(
     'INSERT OR IGNORE INTO attempts (uid, user_id, at, name, correct, answered, total, done, answers) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  ).bind(a.uid, a.userId, a.at, a.name, correct, answers.length, a.total, a.done ? 1 : 0, JSON.stringify(answers)).run();
+  ).bind(a.uid, a.userId, new Date(a.at).toISOString(), a.name, correct, answers.length, a.total, a.done ? 1 : 0, JSON.stringify(answers)).run();
   return json({ ok: true }, 201);
 }
 

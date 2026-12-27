@@ -32,7 +32,9 @@ assert.equal(created.user.name, 'Ana Ruiz');
 const { id } = created.user;
 assert.equal((await call('POST', '/api/users', { name: 'ana ruiz' })).status, 409);
 assert.equal((await call('POST', '/api/users', { name: '' })).status, 400);
-assert.equal((await call('GET', '/api/users')).users.length, 1);
+assert.equal((await call('POST', '/api/users', { name: 'Ángel' })).status, 201);
+assert.equal((await call('POST', '/api/users', { name: 'ángel' })).status, 409);
+assert.equal((await call('GET', '/api/users')).users.length, 2);
 
 // intentos: guardar, reenviar sin duplicar, etiquetar y borrar
 const attempt = {
@@ -46,6 +48,8 @@ assert.equal((await call('POST', '/api/attempts', { ...attempt, total: 1 })).sta
 let list = (await call('GET', `/api/attempts?user=${id}`)).attempts;
 assert.equal(list.length, 1);
 assert.deepEqual([list[0].n, list[0].x, list[0].done], [1, 2, true]);
+// la fecha se guarda en un solo formato para que el orden sea correcto
+assert.equal(list[0].at, '2026-01-02T10:00:00.000Z');
 assert.equal((await call('GET', '/api/attempts')).status, 400);
 
 assert.equal((await call('PATCH', '/api/attempts', { userId: id, uid: 'a1', i: 1, why: 'calculo', rep: true })).status, 200);

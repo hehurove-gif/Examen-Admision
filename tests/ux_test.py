@@ -12,6 +12,8 @@ def main():
 
     def api(route):
         if route.request.method == 'POST' and 'attempts' in route.request.url:
+            if route.request.post_data_json['uid'] == 'malo':
+                return route.fulfill(status=400, json={'error': 'Intento no válido.'})
             sent.append(route.request.post_data_json)
         route.fulfill(json={'users': [], 'user': {'id': 1, 'name': 'Prueba'}, 'attempts': [], 'ok': True})
 
@@ -58,6 +60,16 @@ def main():
         page.wait_for_selector('text=este dispositivo no pudo guardar copia')
         assert len(sent) == 1
         print('ok sin almacenamiento el examen llega al servidor')
+
+        sent.clear()
+        page = enter()
+        page.wait_for_selector('text=Registro guardado.')
+        page.evaluate("""() => write('simipn:1:pendientes', ['malo', 'bueno'].map(uid =>
+          ({uid, at: '2026-01-01T00:00:00Z', name: uid, n: 0, x: 0, total: 1, done: true, r: []})))""")
+        page.evaluate('() => push()')
+        page.wait_for_function("() => JSON.parse(localStorage.getItem('simipn:1:pendientes')).length === 1")
+        assert [a['uid'] for a in sent] == ['bueno']
+        print('ok un examen rechazado no detiene la cola')
 
         assert not errors, errors
         browser.close()
