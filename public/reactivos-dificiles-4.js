@@ -52,7 +52,7 @@ for (const [m, lv, text] of [
 4.2.8|En H₂ + I₂ ⇌ 2HI con Kc = 64 se parte de 1 M de H₂ y 1 M de I₂. ¿Cuál es [HI] en el equilibrio?|1.6 M|0.8 M|1.8 M|2 M|2x/(1 − x) = 8 da x = 0.8.
 4.2.6|Para A + B → C, al duplicar [A] la rapidez se duplica y al duplicar [B] se cuadruplica. Si ambas se triplican, la rapidez se multiplica por:|27|9|18|6|v = k[A][B]², así que 3·3².
 4.1.7|Con C + O₂ → CO₂ (−394 kJ), H₂ + ½O₂ → H₂O (−286 kJ) y CH₄ + 2O₂ → CO₂ + 2H₂O (−890 kJ), ¿cuál es ΔH de formación del CH₄?|−76 kJ|+76 kJ|−210 kJ|−1570 kJ|−394 + 2(−286) − (−890).
-2.1.5|Al balancear KMnO₄ + HCl → KCl + MnCl₂ + Cl₂ + H₂O con enteros mínimos, ¿cuál es el coeficiente del HCl?|16|8|10|5|2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O.
+2.1.5|Al balancear NH₃ + O₂ → NO + H₂O con enteros mínimos, ¿cuál es el coeficiente del O₂?|5|4|6|3|4NH₃ + 5O₂ → 4NO + 6H₂O: a la derecha quedan 10 átomos de oxígeno.
 2.1.5|En la reacción en medio ácido MnO₄⁻ + Fe²⁺ → Mn²⁺ + Fe³⁺, ¿cuántos H⁺ aparecen al balancear por completo?|8|4|5|10|MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O.
 `],
 ['Química', 0, `
