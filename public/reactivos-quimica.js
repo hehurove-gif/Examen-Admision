@@ -59,7 +59,7 @@ addBank('Química', String.raw`
 3.1.5|Dos sustituyentes en las posiciones 1 y 4 del benceno están en posición:|para|orto|meta|alfa
 3.1.6|La nitración del benceno requiere principalmente:|HNO₃ con H₂SO₄|Cl₂ con luz|H₂ con níquel|NaOH con agua
 3.1.7|¿Por qué el benceno es un riesgo ambiental y de salud?|es tóxico y cancerígeno|es radiactivo|destruye el agua|es un gas noble
-3.2.1|¿A cuántos kelvin equivalen 27 °C?|300 K|246 K|327 K|54 K
+3.2.1|Una presión de 2 atm equivale a:|1520 mmHg|760 mmHg|380 mmHg|1013 mmHg
 3.2.3|Según la teoría cinética, un gas ideal supone:|partículas sin fuerzas entre sí y choques elásticos|partículas fijas en una red|fuertes atracciones moleculares|volumen molecular enorme
 3.2.5|La inversión térmica agrava la contaminación porque:|una capa de aire cálido impide que los contaminantes suban|aumenta la lluvia|elimina el smog|enfría la capa superior del aire
 3.3.1|En una disolución de agua con azúcar, el soluto es:|el azúcar|el agua|el recipiente|la mezcla completa

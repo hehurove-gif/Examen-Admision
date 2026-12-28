@@ -512,4 +512,5 @@ const EXP={
 "169r34d":"Walking for hours in the mountains is hiking.",
 "1sra8nd":"\"Breakfast not included\" means you pay it separately.",
 "7fl3jr":"\"Because the rent went up\" means it costs more now.",
+"2kk04q":"1 atm = 760 mmHg, así que 2 atm = 1520 mmHg.",
 };

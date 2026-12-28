@@ -20,8 +20,8 @@ addBank('Matemáticas', String.raw`
 5.1.4|¿Cuánto vale el límite cuando x → 4 de (√x − 2)/(x − 4)?|1/4|0|1/2|no existe|x − 4 = (√x − 2)(√x + 2), queda 1/(√x + 2).
 5.2.4|La derivada de f(x) = (3x² − 1)⁴ es:|24x(3x² − 1)³|4(3x² − 1)³|12x(3x² − 1)³|24x(6x)³|Regla de la cadena: 4(3x² − 1)³ · 6x.
 5.2.5|Con 40 m de cerca se encierra un terreno rectangular junto a un muro (ese lado no lleva cerca). ¿Cuál es el área máxima?|200 m²|100 m²|400 m²|160 m²|A = x(40 − 2x); el máximo está en x = 10: 10·20.
-6.2.1|∫ 2x·e^(x²) dx es igual a:|e^(x²) + C|2e^(x²) + C|x²·e^(x²) + C|e^(2x) + C|Con u = x², du = 2x dx.
-6.2.2|∫ x·eˣ dx es igual a:|eˣ(x − 1) + C|eˣ(x + 1) + C|x²eˣ/2 + C|x·eˣ + C|Por partes: x·eˣ − ∫eˣ dx.
+6.2.1|∫ 3x²(x³ + 1)⁴ dx es igual a:|(x³ + 1)⁵/5 + C|(x³ + 1)⁵ + C|3(x³ + 1)⁵/5 + C|x³(x³ + 1)⁵/5 + C|Con u = x³ + 1, du = 3x² dx: queda ∫u⁴ du = u⁵/5.
+6.2.2|∫ x·cos x dx es igual a:|x·sen x + cos x + C|x·sen x − cos x + C|−x·sen x + cos x + C|(x²/2)·sen x + C|Por partes con u = x y dv = cos x dx: x·sen x − ∫sen x dx.
 6.3.2|El área encerrada entre y = x² y y = 2x es:|4/3|8/3|4|2/3|∫₀² (2x − x²) dx = 4 − 8/3.
 7.1.2|¿De cuántas formas se puede elegir un comité de 3 entre 5 mujeres y 4 hombres si debe haber al menos 2 mujeres?|50|40|84|60|C(5,2)·C(4,1) + C(5,3) = 40 + 10.
 7.1.4|Al lanzar dos dados, ¿cuál es la probabilidad de que la suma sea mayor que 9?|1/6|1/4|5/36|1/12|Casos: suma 10 (3), 11 (2), 12 (1): 6/36.

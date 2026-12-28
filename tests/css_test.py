@@ -64,7 +64,7 @@ def main():
                 page.goto(url)
                 page.wait_for_selector('text=Prueba'); check('nombres')
                 page.click('button:text("Prueba")'); check('inicio')
-                page.locator('summary').first.click(); page.locator('.more').first.click(); check('temas')
+                page.click('text=¿Qué examen elijo?'); page.locator('.subject summary').first.click(); page.locator('.more').first.click(); check('temas')
                 page.click('text=Examen diario'); page.locator('.op').first.click(); page.click('text=Marcar como duda'); page.locator('.drop').nth(1).click(); check('pregunta')
                 for i in range(1, 8):
                     page.click('text=Siguiente →'); page.locator('.op').nth(i % 4).click()

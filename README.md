@@ -44,7 +44,7 @@ El botón de usuario abre **Cuenta** (`public/cuenta.js`): winrate por materia, 
 Desde el historial se pueden borrar exámenes (uno o varios). Las no respondidas se cuentan aparte y, por defecto, no bajan el winrate de **Cuenta**.
 
 Pruebas de CSS (encimados, desbordes, botones chicos y contraste, de 320 a 1280 px): `python3 tests/css_test.py`.
-Pruebas de repaso y progreso: `python3 tests/extras_test.py`. Pruebas de la IA: `node tests/ai_test.mjs`.
+Pruebas de repaso y progreso: `python3 tests/extras_test.py`. Aviso de tiempo, filtro y guardado: `python3 tests/ux_test.py`. Pruebas de la IA: `node tests/ai_test.mjs`. Pruebas de usuarios, intentos y cuota: `node tests/api_test.mjs` (Node 22.13 o más).
 Pruebas de navegación (Atrás, Adelante y recargar): `python3 tests/nav_test.py`. Las pantallas y sus direcciones están en `public/rutas.js`.
 
 ## Explicaciones con Gemini
@@ -57,4 +57,4 @@ En el resultado, el historial y «Tus preguntas» se puede pedir la explicación
 - **Cloudflare:** Workers & Pages → examen-admision → Settings → Variables and Secrets → Add → tipo **Secret**, nombre `GEMINI_API_KEY`.
 - **Local:** crea `.dev.vars` (ya está en `.gitignore`) con `GEMINI_API_KEY=tu_key`.
 
-Las preguntas sueltas usan primero `gemini-3.5-flash-lite` y el análisis de un examen usa primero `gemini-3.8-flash` (cámbialo con `GEMINI_MODEL`); si uno está saturado o tarda, contesta el otro. Cada conexión puede pedir 60 respuestas al día y todo el sitio 400 (variables `AI_LIMIT_USER` y `AI_LIMIT_SITE`; el día cambia a medianoche UTC). Las resoluciones ya guardadas no cuentan, y cada una se puede regenerar una vez al día.
+Las preguntas sueltas usan primero `gemini-3.5-flash-lite` y el análisis de un examen usa primero `gemini-3.8-flash` (cámbialo con `GEMINI_MODEL`); si uno está saturado o tarda, contesta el otro. Cada conexión puede pedir 60 respuestas al día y todo el sitio 400 (variables `AI_LIMIT_USER` y `AI_LIMIT_SITE`; el día cambia a medianoche UTC). Las resoluciones ya guardadas no cuentan, tampoco las peticiones que fallan porque Gemini está saturado, sin cuota o tarda, y cada una se puede regenerar una vez al día.
